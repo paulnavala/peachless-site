@@ -11,10 +11,10 @@ nav:
   - label: Photography
     href: /photography/
     cta: false
-  - label: About
+  - label: Behind peachless.
     href: /about/
     cta: false
-  - label: Contact
+  - label: Let’s collaborate
     href: /contact/
     cta: true
 emails:

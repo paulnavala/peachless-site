@@ -23,7 +23,7 @@ const path = Astro.url.pathname;
         {nav.map((item) => (
           <li>
             <a
-              class={item.cta ? 'btn btn--accent btn--sm' : 'link-quiet site-header__link'}
+              class={item.cta ? 'btn btn--sm site-header__cta' : 'site-header__link'}
               href={item.href}
               aria-current={navCurrent(item.href, path)}
             >
@@ -126,13 +126,35 @@ const path = Astro.url.pathname;
   .site-header__list {
     display: flex;
     align-items: center;
-    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+    gap: var(--space-2xs);
     margin: 0;
   }
 
+  /* Pills: every destination looks like a place you can go, the current one filled. */
   .site-header__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.15em;
+    border-radius: var(--radius-pill);
+    background: rgb(var(--linen-rgb) / 0.72);
+    color: var(--color-heading);
     font-size: var(--text-ui);
     font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .site-header__link:hover {
+    background: var(--color-surface);
+  }
+
+  .site-header__link[aria-current] {
+    background: var(--clay-light);
+  }
+
+  .site-header__cta {
+    min-height: 2.75rem;
+    padding-inline: 1.3em;
   }
 
   @media (min-width: 48em) {
@@ -157,6 +179,10 @@ const path = Astro.url.pathname;
 
     .site-header__inner {
       transition: min-height var(--duration-base) var(--ease-standard);
+    }
+
+    .site-header__link {
+      transition: background-color var(--duration-fast) var(--ease-standard);
     }
   }
 

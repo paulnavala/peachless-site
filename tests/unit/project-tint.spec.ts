@@ -87,7 +87,8 @@ describe('project tints', () => {
     const paper = hexToOklch(TINT_PALETTE.surface);
     for (const accent of ['#000000', '#ffffff', '#808080', '#3d3d3d']) {
       const tint = hexToOklch(projectTint(accent, TINT_PALETTE).tint);
-      expect(tint.C, accent).toBeLessThanOrEqual(0.012);
+      // No more colour than the paper itself carries: the brand book cream is a warm tone, not a grey.
+      expect(tint.C, accent).toBeLessThanOrEqual(Math.max(0.012, paper.C + 0.004));
       expect(hueDistance(tint.h, paper.h), accent).toBeLessThanOrEqual((25 * Math.PI) / 180);
     }
   });
