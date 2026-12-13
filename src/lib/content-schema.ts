@@ -188,6 +188,10 @@ export const projectSchema = <T extends z.ZodType>(image: () => T) =>
       alt: req(200),
       panel: z.enum(PANELS).default('none'),
       fit: z.enum(['cover', 'contain']).default('cover'),
+      // A logo shown in the peachless colours can keep its own colours for
+      // hover and focus, on a background of their own.
+      original: image().optional(),
+      originalPanel: z.enum(PANELS).default('accent'),
     }),
     accent: z.string().regex(HEX_RE).optional(),
     featured: z.boolean().default(false),

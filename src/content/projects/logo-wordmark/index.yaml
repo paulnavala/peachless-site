@@ -4,10 +4,12 @@ disciplines:
   - graphic-design
 tools: []
 cover:
-  image: logo.png
+  image: logo-peach.png
   alt: The LoGo wordmark with a painted texture between the letters
   panel: paper
   fit: contain
+  original: logo.png
+  originalPanel: paper
 featured: false
 hidden: true
 order: 14

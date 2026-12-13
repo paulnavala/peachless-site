@@ -43,6 +43,8 @@ export interface SectionDef {
   note: string;
   /** The page it belongs to. Absent means any page. */
   page?: BuiltInPage;
+  /** Other built-in pages whose route also imports it. */
+  alsoOn?: BuiltInPage[];
   /** Supplies the page's h1, so it must come first. */
   opener?: boolean;
   /** Can end a page: it sends the visitor somewhere. */
@@ -213,8 +215,9 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
   fortune: {
     name: 'Fortune peach',
     group: 'Telling the story',
-    note: 'The little game on the Contact page.',
+    note: 'The little game: crack the peach for a fortune.',
     page: 'contact',
+    alsoOn: ['home'],
     once: true,
     fields: [
       text('heading', 'Heading'),
@@ -300,6 +303,6 @@ export const coreSections = (Object.keys(SECTIONS) as SectionType[]).filter((typ
 /** Can this section be added to this page? Custom pages take core sections only. */
 export function allowedOn(type: SectionType, pageId: string): boolean {
   const def = SECTIONS[type];
-  if (def.page) return def.page === pageId;
+  if (def.page) return def.page === pageId || (def.alsoOn?.includes(pageId as BuiltInPage) ?? false);
   return !def.notOn?.includes(pageId as BuiltInPage);
 }

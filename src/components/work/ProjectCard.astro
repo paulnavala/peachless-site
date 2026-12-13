@@ -31,6 +31,14 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
     <div class="project-card__drift" data-scroll={!tile && cover.fit === 'contain' ? 'drift' : undefined}>
       <Media image={cover.image} alt="" sizes={sizes} fit={cover.fit} priority={priority} />
     </div>
+    {/* A logo in the peachless colours shows its own colours on hover and focus. */}
+    {
+      cover.original && (
+        <div class="project-card__original" data-panel={cover.originalPanel}>
+          <Media image={cover.original} alt="" sizes={sizes} fit={cover.fit} />
+        </div>
+      )
+    }
   </div>
   <div class="project-card__body">
     {
@@ -70,6 +78,22 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
     --ratio: 4 / 3;
     --panel-pad: 16%;
     box-shadow: var(--shadow-sm);
+  }
+
+  .project-card__original {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .project-card:is(:hover, :focus-within) .project-card__original {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .project-card__original {
+      transition: opacity var(--duration-slow) var(--ease-out);
+    }
   }
 
   /* Scroll effects move this wrapper (a logo floats in its panel; a photo

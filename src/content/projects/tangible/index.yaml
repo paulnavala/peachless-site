@@ -6,10 +6,12 @@ year: 2026
 tools:
   - illustrator
 cover:
-  image: tangible.webp
-  alt: "The tangible logo: a fingertip touching a glowing network globe"
-  panel: none
-  fit: cover
+  image: logo-peach.png
+  alt: "The tangible logo in peachless colours: a fingertip touching a network globe, beside the wordmark"
+  panel: paper
+  fit: contain
+  original: tangible.webp
+  originalPanel: espresso
 accent: "#17132B"
 featured: false
 compact: true
@@ -19,6 +21,18 @@ blocks:
   - type: text
     heading: The idea
     body: A mark about technology you can touch. A fingertip meets a glowing network globe, set beside a mint wordmark.
+  - type: logo
+    heading: Two colourways
+    caption: The original in violet and mint, and a flat version in the peachless colours.
+    variants:
+      - image: tangible.webp
+        alt: "The original tangible logo: a violet hand touching a glowing network globe, beside a mint wordmark"
+        label: Original
+        panel: espresso
+      - image: logo-peach.png
+        alt: "The tangible logo redrawn flat on a peach panel, in cream, terracotta and muted black"
+        label: In peachless colours
+        panel: linen
   - type: image
     image: tangible-banner.webp
     alt: "The full tangible lockup: the globe mark beside the mint wordmark on a dark background"

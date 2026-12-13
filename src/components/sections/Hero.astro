@@ -1,16 +1,17 @@
 ---
 import Tagline from '../home/Tagline.astro';
 import WorkReel from '../home/WorkReel.astro';
+import PeachMark from '../ui/PeachMark.astro';
 import type { SectionProps } from '../../lib/pages';
 
 type Props = SectionProps<'hero'>;
 const { section, data, last: _last, aboveFold: _aboveFold, class: className, ...rest } = Astro.props;
 const { eyebrow, line1, line2, lede, primary, secondary } = section;
-const { reel } = data;
+const { reel, slices } = data;
 ---
-{/* The hero plays once per session: the headline types, the introduction and
-    the reel arrive. Set before any of it is parsed, so a returning visitor
-    never sees it restart. */}
+{/* The hero plays once per session: the headline types, the introduction
+    arrives and the slices show what they hold. Set before any of it is parsed,
+    so a returning visitor never sees it restart. */}
 <script is:inline>
   try {
     if (sessionStorage.getItem('peachless:tagline')) document.documentElement.dataset.taglineSeen = '';
@@ -19,15 +20,44 @@ const { reel } = data;
 </script>
 <section class:list={['home-hero', className]} aria-label="Introduction" {...rest}>
   <div class="container home-hero__inner">
-    {eyebrow && <p class="eyebrow" data-field="eyebrow">{eyebrow}</p>}
-    <Tagline line1={line1} line2={line2} />
-    <div class="home-hero__foot">
+    <div class="home-hero__copy">
+      {eyebrow && <p class="eyebrow" data-field="eyebrow">{eyebrow}</p>}
+      <Tagline line1={line1} line2={line2} />
       {lede && <p class="lede home-hero__lede" data-field="lede">{lede}</p>}
       <div class="cluster home-hero__actions">
         <a class="btn btn--lg" href={primary.link} data-field="primary.label">{primary.label}</a>
         {secondary && <a class="btn btn--secondary btn--lg" href={secondary.link} data-field="secondary.label">{secondary.label}</a>}
       </div>
     </div>
+
+    {/* The peach stays whole. Each slice is a way into the page: on a pointer
+        screen its card slides out from behind the peach when the slice or the
+        card is hovered or focused; on touch and narrow screens the cards sit
+        under the peach. The cards are the links people and screen readers
+        use; the slices are a pointer's shortcut to the same places. */}
+    {slices.length > 0 && (
+      <nav class="home-hero__stage" aria-label="Pick a slice">
+        <div class="home-hero__orb" aria-hidden="true" />
+        <div class="home-hero__peach">
+          <PeachMark />
+          {slices.map((slice) => (
+            <a class={`home-hero__hit home-hero__hit--${slice.key}`} href={slice.href} tabindex="-1" aria-hidden="true" />
+          ))}
+        </div>
+        <ul class="home-hero__cards" role="list">
+          {slices.map((slice) => (
+            <li class={`home-hero__card home-hero__card--${slice.key}`}>
+              <a href={slice.href}>
+                <span class="home-hero__card-name">{slice.label}</span>
+                <span class="home-hero__card-list">
+                  {slice.items.map((item) => <span>{item}</span>)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </div>
   {reel.length >= 3 && <WorkReel tiles={reel} />}
 </section>
@@ -38,13 +68,13 @@ const { reel } = data;
     grid-template-rows: 1fr auto;
     gap: var(--space-l-2xl);
     padding-block: var(--space-l) var(--space-xl);
+    background-image: var(--gradient-mesh);
     /* The reel drifts on this timeline as the hero scrolls away. */
     view-timeline-name: --hero;
     view-timeline-axis: block;
     view-timeline-inset: 0px;
   }
 
-  /* A full first screen on tablets and up; phones start the story right away. */
   @media (min-width: 48em) {
     .home-hero {
       min-block-size: min(100svh - var(--header-h), 54rem);
@@ -54,16 +84,14 @@ const { reel } = data;
 
   .home-hero__inner {
     display: grid;
-    gap: var(--space-m);
-    align-content: center;
-    justify-items: start;
+    gap: var(--space-xl);
+    align-items: center;
   }
 
-  .home-hero__foot {
+  .home-hero__copy {
     display: grid;
     gap: var(--space-m);
     justify-items: start;
-    margin-top: var(--space-2xs);
   }
 
   .home-hero__lede {
@@ -72,6 +100,7 @@ const { reel } = data;
 
   .home-hero__actions {
     --cluster-gap: var(--space-xs) var(--space-s);
+    margin-top: var(--space-2xs);
   }
 
   /* Only takes effect once the buttons wrap (the narrowest phones): then each
@@ -81,17 +110,165 @@ const { reel } = data;
   }
 
   @media (min-width: 64em) {
-    .home-hero__foot {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: var(--space-xl);
-      width: 100%;
+    .home-hero__inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     }
   }
 
-  /* First visit: the introduction settles in while the headline types, so the
-     calls to action are ready long before the last letter. The headline (the
-     LCP) is never held back. */
+  /* ── The peach and its slices ─────────────────────────────────────────── */
+  .home-hero__stage {
+    --peach-h: clamp(13rem, 9rem + 10vw, 20.5rem);
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+  }
+
+  .home-hero__orb {
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: calc(var(--peach-h) * 1.55);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--gradient-orb);
+    box-shadow: var(--shadow-lg);
+    translate: 0 calc(var(--peach-h) * -0.14);
+  }
+
+  .home-hero__peach {
+    position: relative;
+    z-index: var(--z-raised);
+    block-size: var(--peach-h);
+    aspect-ratio: 312.94 / 435.1;
+    rotate: -8deg;
+    margin-block-start: calc(var(--peach-h) * 0.13);
+  }
+
+  .home-hero__peach :global(.peach-mark) {
+    inline-size: 100%;
+    pointer-events: none;
+  }
+
+  .home-hero__hit {
+    position: absolute;
+    inset: 0;
+  }
+
+  .home-hero__hit--work {
+    clip-path: polygon(76.6% 0.0%, 62.1% 4.7%, 53.5% 9.6%, 47.4% 16.4%, 44.2% 25.9%, 32.3% 18.6%, 28.9% 21.0%, 40.1% 29.6%, 30.0% 31.5%, 20.2% 34.9%, 10.5% 40.8%, 4.7% 46.6%, 0.5% 55.0%, 0.4% 64.6%, 5.0% 74.3%, 12.5% 81.4%, 16.8% 81.8%, 20.4% 80.7%, 20.1% 79.7%, 47.9% 59.8%, 51.0% 59.0%, 55.3% 55.9%, 55.1% 54.6%, 77.5% 39.4%, 78.2% 35.8%, 76.7% 33.8%, 65.6% 30.6%, 51.3% 28.9%, 62.2% 23.6%, 69.9% 17.2%, 74.9% 8.9%);
+  }
+
+  .home-hero__hit--photography {
+    clip-path: polygon(75.9% 34.2%, 71.3% 35.8%, 70.4% 37.5%, 47.8% 53.7%, 47.5% 56.2%, 49.0% 58.7%, 79.5% 80.6%, 85.5% 81.8%, 91.6% 77.8%, 97.6% 70.1%, 99.8% 63.3%, 99.4% 55.5%, 96.6% 48.7%, 91.4% 42.5%, 82.7% 36.5%);
+  }
+
+  .home-hero__hit--behind {
+    clip-path: polygon(48.7% 53.5%, 16.4% 76.2%, 14.3% 76.4%, 12.6% 81.0%, 17.6% 85.2%, 29.4% 92.0%, 40.7% 96.9%, 50.6% 99.9%, 63.1% 95.4%, 75.2% 89.5%, 86.3% 82.2%, 87.4% 79.6%, 85.9% 76.9%, 83.5% 76.1%, 54.7% 54.6%);
+  }
+
+  .home-hero__cards {
+    display: grid;
+    gap: var(--space-2xs);
+    inline-size: min(100%, 24rem);
+    margin: var(--space-l) 0 0;
+    position: relative;
+  }
+
+  .home-hero__card a {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-lg);
+    background: var(--espresso);
+    color: var(--linen);
+    text-decoration: none;
+  }
+
+  .home-hero__card-name {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-display-sm);
+    line-height: 1.1;
+  }
+
+  .home-hero__card-name::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.6rem;
+    border-radius: 50%;
+    background: var(--clay);
+    vertical-align: 0.3em;
+  }
+
+  .home-hero__card-list {
+    display: grid;
+    font-size: var(--text-small);
+    line-height: var(--leading-snug);
+    color: var(--clay-light);
+  }
+
+  /* A pointer on a wide screen: the cards wait behind the peach, and each
+     slides out on its side when its slice or its card is hovered or focused. */
+  @media (min-width: 64em) and (hover: hover) and (pointer: fine) {
+    .home-hero__stage {
+      block-size: calc(var(--peach-h) * 1.65);
+      align-content: center;
+    }
+
+    .home-hero__cards {
+      position: absolute;
+      inset: 0;
+      inline-size: auto;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .home-hero__card {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-start: 50%;
+      inline-size: max-content;
+      max-inline-size: 16rem;
+      translate: -50% -50%;
+      scale: 0.5;
+      opacity: 0;
+      pointer-events: auto;
+    }
+
+    .home-hero__card a {
+      box-shadow: var(--shadow-md);
+    }
+
+    .home-hero__card--work {
+      --ox: calc(var(--peach-h) * -0.66);
+      --oy: calc(var(--peach-h) * -0.45);
+    }
+
+    .home-hero__card--photography {
+      --ox: calc(var(--peach-h) * 0.67);
+      --oy: calc(var(--peach-h) * -0.02);
+    }
+
+    .home-hero__card--behind {
+      --ox: calc(var(--peach-h) * 0.03);
+      --oy: calc(var(--peach-h) * 0.68);
+    }
+
+    .home-hero__card:is(:hover, :focus-within),
+    .home-hero__stage:has(.home-hero__hit--work:hover) .home-hero__card--work,
+    .home-hero__stage:has(.home-hero__hit--photography:hover) .home-hero__card--photography,
+    .home-hero__stage:has(.home-hero__hit--behind:hover) .home-hero__card--behind {
+      translate: calc(-50% + var(--ox)) calc(-50% + var(--oy));
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  /* First visit: the introduction settles in while the headline types, and
+     each slice's card peeks out once and goes back. The headline (the LCP) is
+     never held back. */
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not([data-tagline-seen])) .home-hero :is(.eyebrow, .home-hero__lede, .home-hero__actions) {
       animation: hero-in var(--duration-slower) var(--ease-out) both;
@@ -109,6 +286,40 @@ const { reel } = data;
       from {
         opacity: 0;
         translate: 0 var(--reveal-shift);
+      }
+    }
+  }
+
+  @media (min-width: 64em) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-hero__card {
+      transition:
+        translate var(--duration-slower) var(--ease-out),
+        scale var(--duration-slower) var(--ease-out),
+        opacity var(--duration-base) var(--ease-standard);
+    }
+
+    :global(html:not([data-tagline-seen])) .home-hero__card {
+      animation: slice-peek 2.2s var(--ease-in-out) 1.2s both;
+    }
+
+    :global(html:not([data-tagline-seen])) .home-hero__card--photography {
+      animation-delay: 2.2s;
+    }
+
+    :global(html:not([data-tagline-seen])) .home-hero__card--behind {
+      animation-delay: 3.2s;
+    }
+
+    .home-hero__stage:has(:hover, :focus-visible) .home-hero__card {
+      animation: none;
+    }
+
+    @keyframes slice-peek {
+      25%,
+      70% {
+        translate: calc(-50% + var(--ox)) calc(-50% + var(--oy));
+        scale: 1;
+        opacity: 1;
       }
     }
   }

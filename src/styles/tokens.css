@@ -208,7 +208,8 @@
   --color-border-strong: var(--sand);
   --focus-ring: var(--clay);
   --mark-outline: var(--linen);
-  --grain: var(--grain-inverse);
+  /* Dark bands glow warm at the edges: the brand book peach over the muted black. */
+  --grain: var(--grain-inverse), var(--gradient-glow);
 }
 
 /* Texture is decoration: drop it for visitors who ask for more contrast,

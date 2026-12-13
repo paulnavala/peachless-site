@@ -36,9 +36,12 @@ const KB = 1024;
 //   sections an editor can place on any page, custom sections included. It is one
 //   shared file, cached once for the whole site, and held to CORE_CSS_KB below so
 //   it can't creep. Home and About stay at 14.
+// - Home CSS 14 → 17 (D redesign): the hero's peach with its three slice cards,
+//   the fortune peach (now on home as well as Contact) and the What I make rows
+//   with their samples. All of it is the home route's own CSS.
 const BUDGETS = [
-  { name: 'Home', match: /^\/$/, js: 4, islands: 0, css: 14 },
-  { name: 'Work', match: /^\/projects\/(graphic-design\/|uiux\/|logo-design\/|tools\/[^/]+\/)?$/, js: 4, islands: 0, css: 15 },
+  { name: 'Home', match: /^\/$/, js: 4, islands: 0, css: 17 },
+  { name: 'Work', match: /^\/projects\/(graphic-design\/|posters\/|invitations\/|uiux\/|ai-visuals\/|logo-design\/|tools\/[^/]+\/)?$/, js: 4, islands: 0, css: 15 },
   { name: 'Project', match: /^\/projects\/[^/]+\/$/, js: 6, islands: 40, css: 16 },
   { name: 'Photography', match: /^\/photography\/$/, js: 5, islands: 40, css: 15 },
   { name: 'Contact', match: /^\/contact\/$/, js: 6, islands: 40, css: 15 },

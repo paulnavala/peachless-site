@@ -5,10 +5,12 @@ disciplines:
 year: 2025
 tools: []
 cover:
-  image: logo.png
+  image: logo-peach.png
   alt: "The World of Biologi logo: vintage lettering wrapped in green vines"
-  panel: accent
+  panel: paper
   fit: contain
+  original: logo.png
+  originalPanel: accent
 accent: "#3F7823"
 featured: false
 compact: true

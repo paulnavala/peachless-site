@@ -83,8 +83,16 @@ type Link = { label: string; link: string };
 export type WorkFilter = 'all' | Discipline | Tool;
 
 /** What each section gets besides its own fields. */
+/** A slice of the hero's peach: where it leads and what it holds. */
+export interface HeroSlice {
+  key: 'work' | 'photography' | 'behind';
+  label: string;
+  href: string;
+  items: string[];
+}
+
 interface SectionData {
-  hero: { reel: ReelTile[] };
+  hero: { reel: ReelTile[]; slices: HeroSlice[] };
   grid: { opener: boolean };
   deck: { projects: Project[] };
   disciplines: { entries: DisciplineEntry[] };
@@ -176,6 +184,28 @@ async function reelTiles(projects: Project[], deck: Project[], photos: Photo[], 
       theme: projectTheme(accent),
     };
   });
+}
+
+/** The hero's three slices, named as the menu names them. Each leads to its
+ *  section further down this page, or to its own page when the page has none. */
+async function heroSlices(sections: Section[], nav: { label: string; href: string }[], photos: Photo[]): Promise<HeroSlice[]> {
+  const copy = await getDisciplineCopy();
+  const label = (href: string, fallback: string) => nav.find((item) => item.href === href)?.label ?? fallback;
+  const anchor = (type: SectionType, page: string) => {
+    const section = sections.find((s) => s.type === type);
+    return section ? `#${section.id}-title` : page;
+  };
+  const places = new Set(photos.map((p) => p.data.location).filter(Boolean)).size;
+  return [
+    { key: 'work', label: label('/projects/', 'Work'), href: anchor('disciplines', '/projects/'), items: DISCIPLINES.map((d) => copy[DISCIPLINE_COPY_KEYS[d]].title) },
+    {
+      key: 'photography',
+      label: label('/photography/', 'Photography'),
+      href: anchor('photo-strip', '/photography/'),
+      items: ['Photo editing & retouching', places > 1 ? `${plural(photos.length, 'photograph')}, ${places} places` : plural(photos.length, 'photograph')],
+    },
+    { key: 'behind', label: label('/about/', 'About'), href: anchor('about-teaser', '/about/'), items: ['Who I am, how I work', 'and the tools I use'] },
+  ];
 }
 
 async function disciplineEntries(projects: Project[], photos: Photo[]): Promise<DisciplineEntry[]> {
@@ -350,7 +380,10 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
   const dataFor = async (section: Section): Promise<unknown> => {
     switch (section.type) {
       case 'hero':
-        return { reel: section.reel ? await reelTiles(projects, deck, photos, strip) : [] };
+        return {
+          reel: section.reel ? await reelTiles(projects, deck, photos, strip) : [],
+          slices: await heroSlices(sections, site.nav, photos),
+        };
       case 'grid':
         return { opener: section === sections[0] };
       case 'deck':
@@ -396,6 +429,11 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
   return { plan, work, site, portrait, shows };
 }
 
+function endsOnContactInvite(sections: Section[]): boolean {
+  const last = sections.at(-1);
+  return last?.type === 'cta-band' && last.links.some((l) => l.link === '/contact/');
+}
+
 export async function loadPage(id: string, options: WorkViewOptions = {}): Promise<LoadedPage> {
   const doc = await getPageDoc(id);
   const problems = checkPage(id, doc.sections);
@@ -420,7 +458,9 @@ export async function loadPage(id: string, options: WorkViewOptions = {}): Promi
       description: work?.description ?? doc.seo.description ?? openerSummary(sections[0]) ?? site.seo.description,
       canonical: options.canonical,
       preloadSerif: shows('hero') ? 'italic' : 'normal',
-      footerCta: !shows('contact'),
+      // The footer's invitation steps aside where the page already ends on one
+      // to the contact page, so the two never sit back to back.
+      footerCta: !shows('contact') && !endsOnContactInvite(sections),
       jsonLd: await jsonLdFor(),
     },
     plan,

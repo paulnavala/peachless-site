@@ -1,7 +1,9 @@
 ---
-// "What I do" as an editorial index: one large row per craft. On wide screens
-// with a fine pointer, a preview of the work appears beside the row on hover or
-// focus; elsewhere it is a small thumbnail that is always there.
+// "What I make": one large row per kind of work. On a wide screen with a fine
+// pointer, a sample of that kind fades in across the right of the row on hover
+// or focus, melting into the band; elsewhere it is a small thumbnail that is
+// always there. A kind with no work yet says so and links nowhere, so no row
+// leads to an empty page.
 import type { DisciplineEntry } from '../../lib/pages';
 import Media from '../ui/Media.astro';
 import Icon from '../ui/Icon.astro';
@@ -13,25 +15,26 @@ const { entries } = Astro.props;
 ---
 <ol class="disciplines" role="list">
   {
-    entries.map((entry, i) => (
-      <li class="discipline card" data-reveal style={{ '--reveal-index': i, ...entry.theme }}>
-        <h3 class="discipline__title">
-          <a class="card__link" href={entry.href}>
-            {entry.title}
-          </a>
-        </h3>
-        <p class="discipline__text">{entry.description}</p>
-        <p class="discipline__count">{entry.count}</p>
-        <span class="discipline__arrow" aria-hidden="true">
-          <Icon name="arrow-right" />
-        </span>
-        {entry.image && (
-          <div class="discipline__preview card__media" data-panel={entry.image.panel}>
-            <Media image={entry.image.image} alt="" sizes="(min-width: 64em) 13rem, 5rem" fit={entry.image.fit} />
-          </div>
-        )}
-      </li>
-    ))
+    entries.map((entry, i) => {
+      const live = entry.total > 0;
+      return (
+        <li class:list={['discipline', { card: live, 'discipline--soon': !live }]} data-reveal style={{ '--reveal-index': i, ...entry.theme }}>
+          <h3 class="discipline__title">{live ? <a class="card__link" href={entry.href}>{entry.title}</a> : entry.title}</h3>
+          <p class="discipline__text">{entry.description}</p>
+          <p class="discipline__count">{live ? entry.count : 'Coming soon'}</p>
+          {live && (
+            <span class="discipline__arrow" aria-hidden="true">
+              <Icon name="arrow-right" />
+            </span>
+          )}
+          {live && entry.image && (
+            <div class="discipline__preview card__media" data-panel={entry.image.panel}>
+              <Media image={entry.image.image} alt="" sizes="(min-width: 64em) 36rem, 5rem" fit={entry.image.fit} />
+            </div>
+          )}
+        </li>
+      );
+    })
   }
 </ol>
 
@@ -42,6 +45,8 @@ const { entries } = Astro.props;
   }
 
   .discipline {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 4.5rem;
     grid-template-areas:
@@ -76,9 +81,12 @@ const { entries } = Astro.props;
     color: var(--color-accent-text);
   }
 
+  .discipline--soon :is(.discipline__title, .discipline__count) {
+    color: var(--color-text-muted);
+  }
+
   .discipline__arrow {
     display: none;
-    grid-area: arrow;
   }
 
   .discipline__preview {
@@ -92,19 +100,19 @@ const { entries } = Astro.props;
     height: 100%;
   }
 
-  .discipline:is(:hover, :focus-within) .discipline__title {
+  .discipline.card:is(:hover, :focus-within) .discipline__title {
     color: var(--color-link-hover);
   }
 
   @media (min-width: 64em) {
-    /* The title column never narrows below its longest word, so a title like
-       "Photography" can't break mid-word. */
+    /* The title column never narrows below its longest word. */
     .discipline {
-      grid-template-columns: minmax(min-content, 5fr) minmax(0, 4fr) 13rem minmax(7rem, auto) 2.75rem;
-      grid-template-areas: 'title text preview count arrow';
+      grid-template-columns: minmax(min-content, 5fr) minmax(0, 4fr) minmax(7rem, auto) 2.75rem;
+      grid-template-areas: 'title text count arrow';
       align-items: center;
       column-gap: var(--space-m);
       padding-block: var(--space-l);
+      padding-inline: var(--space-s);
     }
 
     .discipline__count {
@@ -115,51 +123,52 @@ const { entries } = Astro.props;
     .discipline__arrow {
       display: grid;
       place-items: center;
+      grid-area: arrow;
       width: 2.75rem;
       height: 2.75rem;
       border: 1px solid var(--color-border-strong);
       border-radius: var(--radius-pill);
     }
 
-    .discipline__arrow :global(svg) {
-      width: 1.1rem;
-      height: 1.1rem;
+    .discipline.card:is(:hover, :focus-within) .discipline__arrow {
+      background: var(--color-text);
+      border-color: var(--color-text);
+      color: var(--color-bg);
     }
 
-    .discipline:is(:hover, :focus-within) .discipline__arrow {
-      background: var(--espresso);
-      border-color: var(--espresso);
-      color: var(--linen);
-    }
-
+    /* The sample: across the right of the row, fading into the band from the left. */
     .discipline__preview {
-      --ratio: 4 / 3;
-      position: relative;
-      z-index: var(--z-raised);
-      margin-block: calc(-1 * var(--space-m));
-      box-shadow: var(--shadow-md);
+      --ratio: auto;
+      position: absolute;
+      inset: 0 0 0 auto;
+      z-index: -1;
+      width: 50%;
+      border-radius: 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent, var(--ink-black) 75%);
+      mask-image: linear-gradient(90deg, transparent, var(--ink-black) 75%);
       pointer-events: none;
+    }
+
+    .discipline__preview::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgb(var(--espresso-rgb) / 0.6), color-mix(in srgb, var(--clay) 25%, transparent));
     }
   }
 
-  /* Hover devices: the preview waits for the row. Hidden with opacity (not a
+  /* Hover devices: the sample waits for the row. Hidden with opacity (not a
      clip), so its lazy image still loads before the first hover. */
   @media (min-width: 64em) and (hover: hover) and (pointer: fine) {
     .discipline__preview {
       opacity: 0;
-      scale: 0.9;
-      rotate: -4deg;
     }
 
     .discipline:is(:hover, :focus-within) .discipline__preview {
       opacity: 1;
-      scale: 1;
-      rotate: -2deg;
     }
   }
 
-  /* Colour changes fade for every pointer; the travelling title and the
-     floating preview are for a fine pointer on a wide screen. */
   @media (prefers-reduced-motion: no-preference) {
     .discipline__title,
     .discipline__arrow {
@@ -177,13 +186,10 @@ const { entries } = Astro.props;
 
   @media (min-width: 64em) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .discipline__preview {
-      transition:
-        opacity var(--duration-base) var(--ease-out),
-        scale var(--duration-slow) var(--ease-out),
-        rotate var(--duration-slow) var(--ease-out);
+      transition: opacity var(--duration-slow) var(--ease-out);
     }
 
-    .discipline:is(:hover, :focus-within) .discipline__title {
+    .discipline.card:is(:hover, :focus-within) .discipline__title {
       translate: 0.35rem 0;
     }
   }

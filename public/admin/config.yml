@@ -179,6 +179,26 @@ collections:
               - { label: Clay, value: clay }
               - { label: Espresso (dark), value: espresso }
             hint: For logos and other artwork with a transparent background. “Project colour” is a soft tint of the colour you choose under Project colour.
+          - name: original
+            label: Original colours (shown on hover)
+            widget: image
+            choose_url: false
+            required: false
+            hint: For a logo whose cover is in the peachless colours. People see its own colours when they hover over it or reach it with the keyboard.
+          - name: originalPanel
+            label: Background behind the original colours
+            widget: select
+            default: accent
+            required: false
+            options:
+              - { label: None — the image fills the card, value: none }
+              - { label: Project colour (a soft tint), value: accent }
+              - { label: Linen, value: linen }
+              - { label: Paper, value: paper }
+              - { label: Blush, value: blush }
+              - { label: Clay, value: clay }
+              - { label: Espresso (dark), value: espresso }
+            hint: Usually the project colour.
           - name: fit
             label: Fit
             widget: select

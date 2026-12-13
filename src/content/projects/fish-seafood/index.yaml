@@ -5,10 +5,12 @@ disciplines:
 year: 2025
 tools: []
 cover:
-  image: logo.png
+  image: logo-peach.png
   alt: "The Fish & Seafood logo: a bold wordmark on a tilted blue panel"
-  panel: accent
+  panel: paper
   fit: contain
+  original: logo.png
+  originalPanel: accent
 accent: "#0071BC"
 featured: false
 compact: true
