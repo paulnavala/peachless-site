@@ -15,9 +15,9 @@ cover:
   panel: none
   fit: cover
 accent: "#58433B"
-featured: true
+featured: false
 hidden: false
-order: 2
+order: 7
 blocks:
   - type: text
     heading: The idea

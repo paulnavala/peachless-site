@@ -10,7 +10,7 @@ cover:
   fit: contain
 featured: false
 hidden: true
-order: 9
+order: 14
 blocks:
   - type: logo
     heading: The mark

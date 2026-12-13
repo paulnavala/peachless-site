@@ -1,0 +1,48 @@
+title: DocVault
+summary: A client portal for technical documentation, designed for an industrial manufacturer.
+disciplines:
+  - uiux
+year: 2026
+role: Sole designer
+challenge: Give every machine cell its own manuals, an assistant that answers from them and a QR code for the shop floor.
+outcome: A client home, a documentation viewer, an AI document assistant and admin pages for cells, users and QR codes.
+tools:
+  - figma
+cover:
+  image: dv-cover.webp
+  alt: DocVault client portal shown on screen, with machine cells and their documentation
+  panel: none
+  fit: cover
+accent: "#1E3D69"
+featured: true
+hidden: false
+order: 3
+blocks:
+  - type: text
+    heading: The idea
+    body: A client portal for technical documentation, designed for an industrial manufacturer. Every machine cell gets its own manuals, an AI assistant that answers from those documents and a QR code for quick access on the shop floor.
+  - type: gallery
+    heading: The screens
+    frame: browser
+    images:
+      - image: dv-home.webp
+        alt: Client home with the customer’s machine cells
+        caption: Client home with machine cells
+      - image: dv-docs.webp
+        alt: Documentation viewer with a manual open beside its contents
+        caption: Documentation viewer
+      - image: dv-ai.webp
+        alt: AI assistant answering a question from the cell’s documents
+        caption: AI document assistant
+      - image: dv-dashboard.webp
+        alt: Admin dashboard for cells, users and QR codes
+        caption: Admin dashboard
+      - image: dv-portal.webp
+        alt: Portal overview page
+        caption: Portal overview
+      - image: dv-components.webp
+        alt: The component library behind the portal
+        caption: Components
+  - type: text
+    heading: My role
+    body: Sole designer, from the first screens to the component library. The working version was built by tangible.

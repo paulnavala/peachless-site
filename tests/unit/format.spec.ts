@@ -3,11 +3,11 @@ import { disciplineList } from '../../src/lib/content-schema';
 
 describe('disciplineList', () => {
   it('names one discipline as is', () => {
-    expect(disciplineList(['uiux'])).toBe('UI/UX');
+    expect(disciplineList(['uiux'])).toBe('UI/UX design');
   });
 
-  it('joins two with an ampersand, the way they are said', () => {
-    expect(disciplineList(['graphic-design', 'uiux'])).toBe('UI/UX & Graphic design');
+  it('joins two with “and”, in the site’s order, the way they are said', () => {
+    expect(disciplineList(['uiux', 'graphic-design'])).toBe('Brand identity & logos and UI/UX design');
   });
 
   it('is empty for none', () => {

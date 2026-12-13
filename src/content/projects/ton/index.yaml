@@ -17,9 +17,9 @@ cover:
   panel: none
   fit: cover
 accent: "#909CA8"
-featured: true
+featured: false
 hidden: false
-order: 1
+order: 6
 blocks:
   - type: text
     heading: The problem

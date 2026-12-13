@@ -9,22 +9,36 @@ import { z } from 'astro/zod';
 // Schemas with images take Astro's `image()` helper (tests pass a string stub).
 // They are generic over its return type so ImageMetadata survives inference.
 
-// The order is the site's: UI/UX leads wherever disciplines are listed.
-export const DISCIPLINES = ['uiux', 'graphic-design'] as const;
+// The order is the site's: the kinds of work read in this order wherever they
+// are listed, as on the home page. Each value is also its Work page's address
+// (/projects/<value>/), so a new kind needs a page in src/pages/projects/.
+export const DISCIPLINES = ['graphic-design', 'posters', 'invitations', 'uiux', 'ai-visuals'] as const;
 export type Discipline = (typeof DISCIPLINES)[number];
 export const DISCIPLINE_LABELS: Record<Discipline, string> = {
-  'graphic-design': 'Graphic design',
-  uiux: 'UI/UX',
+  'graphic-design': 'Brand identity & logos',
+  posters: 'Posters & illustration',
+  invitations: 'Invitations',
+  uiux: 'UI/UX design',
+  'ai-visuals': 'AI visuals & social',
 };
+/** Where each kind's name and line live in src/content/site/disciplines.yaml. */
+export const DISCIPLINE_COPY_KEYS = {
+  'graphic-design': 'graphicDesign',
+  posters: 'posters',
+  invitations: 'invitations',
+  uiux: 'uiux',
+  'ai-visuals': 'aiVisuals',
+} as const satisfies Record<Discipline, string>;
 
 /** A project's disciplines in the site's order, whatever order its file lists them in. */
 export const sortDisciplines = (disciplines: readonly Discipline[]): Discipline[] =>
   DISCIPLINES.filter((d) => disciplines.includes(d));
 
-/** Disciplines as a reader would say them: "UI/UX & Graphic design". */
+/** Disciplines as a reader would say them: "Invitations and UI/UX design". The
+ *  labels carry their own ampersands, so the list is joined with words. */
 export function disciplineList(disciplines: readonly Discipline[]): string {
   const labels = sortDisciplines(disciplines).map((d) => DISCIPLINE_LABELS[d]);
-  return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} & ${labels.at(-1)}` : (labels[0] ?? '');
+  return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : (labels[0] ?? '');
 }
 
 // The order is the "Made with" filter's: interface tools first.
@@ -56,6 +70,9 @@ export type Frame = (typeof FRAMES)[number];
 /** Folder names a project may not use: they are (or were) static routes. */
 export const RESERVED_PROJECT_IDS = [
   'graphic-design',
+  'posters',
+  'invitations',
+  'ai-visuals',
   'uiux',
   'ui-ux',
   'logo-design',
@@ -201,7 +218,10 @@ const disciplineCopy = z.object({ title: req(40), description: req(200) });
 /** What each kind of work is called, on Home and on the Work page's own views. */
 export const disciplinesSchema = z.object({
   graphicDesign: disciplineCopy,
+  posters: disciplineCopy,
+  invitations: disciplineCopy,
   uiux: disciplineCopy,
+  aiVisuals: disciplineCopy,
   photography: disciplineCopy,
 });
 

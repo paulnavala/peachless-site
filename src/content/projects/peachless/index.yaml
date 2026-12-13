@@ -12,9 +12,9 @@ cover:
   panel: accent
   fit: contain
 accent: "#E1A892"
-featured: true
+featured: false
 hidden: false
-order: 4
+order: 9
 blocks:
   - type: text
     heading: The idea

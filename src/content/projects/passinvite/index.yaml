@@ -1,0 +1,69 @@
+title: PassInvite invitations
+summary: Interactive web invitations. The guest taps the seal, the envelope opens and the event unfolds.
+disciplines:
+  - invitations
+  - uiux
+year: 2026
+client: PassInvite
+role: Designer
+cover:
+  image: col-sunflower.webp
+  alt: "The Sunflower invitation: the opened card, two scenes further down and the sealed envelope"
+  panel: none
+  fit: cover
+accent: "#C9A24B"
+featured: true
+hidden: false
+order: 2
+blocks:
+  - type: text
+    heading: The idea
+    body: Invitation templates for a digital invitation platform. I design each one and build it as an interactive web invitation in Lovable, an AI app builder. The guest taps the seal, the envelope opens and the event unfolds.
+  - type: gallery
+    heading: Collections
+    images:
+      - image: col-cherry.webp
+        alt: Cherry blossom wedding invitation, opened, with two scenes and the sealed envelope
+        caption: Cherry Blossom
+      - image: col-baby-goose.webp
+        alt: Baby shower invitation with geese, opened, with two scenes and the sealed envelope
+        caption: Baby Goose
+      - image: col-sweet-wild.webp
+        alt: Baby shower invitation with lemon and greenery, opened, with two scenes and the sealed envelope
+        caption: Sweet and Wild
+      - image: col-blush-cradle.webp
+        alt: Pink baby shower invitation with a cradle, opened, with two scenes and the sealed envelope
+        caption: Blush Cradle
+      - image: col-wild-one.webp
+        alt: First birthday invitation with safari animals, opened, with two scenes and the sealed envelope
+        caption: Wild One
+  - type: gallery
+    heading: More templates
+    images:
+      - image: baby-shower.webp
+        alt: Baby Shower invitation in sage watercolour with a teddy-bear wax seal
+        caption: Baby Shower, sage watercolour with a teddy-bear seal
+      - image: sunflower.webp
+        alt: Sunflower invitation with a cream envelope and a gold seal
+        caption: Sunflower, cream envelope and gold seal
+      - image: cherry-blossom.webp
+        alt: Cherry Blossom invitation with Japanese blossom on plum
+        caption: Cherry Blossom, Japanese blossom on plum
+      - image: bella-invito.webp
+        alt: Bella Invito invitation with Italian tiles and lemons
+        caption: Bella Invito, Italian tiles and lemons
+      - image: wedding-times.webp
+        alt: The Wedding Times invitation designed as a newspaper front page
+        caption: The Wedding Times, a newspaper front page
+      - image: enchanted-grove.webp
+        alt: Enchanted Grove invitation with a pine forest at night
+        caption: Enchanted Grove, a pine forest at night
+      - image: grecian-vows.webp
+        alt: Grecian Vows invitation with a Greek key pattern in gold on navy
+        caption: Grecian Vows, gold on navy
+      - image: white-poppy.webp
+        alt: White Poppy invitation with line-drawn poppies and a blush seal
+        caption: White Poppy, line-drawn poppies
+      - image: marble-dream.webp
+        alt: Marble Dream invitation with marble and a violet seal
+        caption: Marble Dream, marble and a violet seal

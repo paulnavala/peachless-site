@@ -4,23 +4,28 @@
 // work, the quieter "Made with" line a tool; one view is current across both.
 // Each chip and the current chip's pill carry view-transition names, so moving
 // between the filtered pages slides the pill from one chip to the next.
-import { TOOL_LABELS, type Discipline, type Tool } from '../../lib/content-schema';
+import { DISCIPLINES, TOOL_LABELS, type Discipline, type Tool } from '../../lib/content-schema';
 import type { WorkFilter } from '../../lib/pages';
 
 interface Props {
   current: WorkFilter;
   counts: Partial<Record<'all' | Discipline, number>>;
-  labels: { graphicDesign: string; uiux: string };
+  labels: Record<Discipline, string>;
   /** The tools in use, in display order (toolCounts in lib/project-order.ts). */
   tools: { tool: Tool; count: number }[];
 }
 const { current, counts, labels, tools } = Astro.props;
 
 type Chip = { key: WorkFilter; label: string; href: string; count?: number };
+// A kind with no work yet gets no chip, so a filter never leads to an empty page.
 const kinds: Chip[] = [
   { key: 'all', label: 'All', href: '/projects/', count: counts.all },
-  { key: 'uiux', label: labels.uiux, href: '/projects/uiux/', count: counts.uiux },
-  { key: 'graphic-design', label: labels.graphicDesign, href: '/projects/graphic-design/', count: counts['graphic-design'] },
+  ...DISCIPLINES.filter((d) => (counts[d] ?? 0) > 0 || d === current).map((d) => ({
+    key: d,
+    label: labels[d],
+    href: `/projects/${d}/`,
+    count: counts[d],
+  })),
 ];
 const made: Chip[] = tools.map(({ tool, count }) => ({
   key: tool,

@@ -63,7 +63,7 @@ collections:
       editable: [create]
       hint: The project’s web address, e.g. peachless.design/projects/fish-seafood. It can’t be changed later.
       pattern:
-        - '^(?!(graphic-design|uiux|ui-ux|logo-design|guidelines|index|all|page|projects|tools)$)[a-z0-9]+(?:-[a-z0-9]+)*$'
+        - '^(?!(graphic-design|posters|invitations|ai-visuals|uiux|ui-ux|logo-design|guidelines|index|all|page|projects|tools)$)[a-z0-9]+(?:-[a-z0-9]+)*$'
         - Use lowercase letters, numbers and dashes — and not the name of a site page.
     summary: "{{title}}{{hidden | ternary(' · hidden', '')}}{{featured | ternary(' · on the home page', '')}}"
     thumbnail: cover.image
@@ -76,8 +76,11 @@ collections:
       filters:
         - { name: featured, label: On the home page, field: featured, eq: true }
         - { name: hidden, label: Hidden from the site, field: hidden, eq: true }
-        - { name: uiux, label: UI/UX, field: disciplines, pattern: uiux }
-        - { name: graphic-design, label: Graphic design, field: disciplines, pattern: graphic-design }
+        - { name: graphic-design, label: Brand identity & logos, field: disciplines, pattern: graphic-design }
+        - { name: posters, label: Posters & illustration, field: disciplines, pattern: posters }
+        - { name: invitations, label: Invitations, field: disciplines, pattern: invitations }
+        - { name: uiux, label: UI/UX design, field: disciplines, pattern: uiux }
+        - { name: ai-visuals, label: AI visuals & social, field: disciplines, pattern: ai-visuals }
     fields:
       - name: title
         label: Project name
@@ -95,9 +98,12 @@ collections:
         multiple: true
         min: 1
         options:
-          - { label: UI/UX, value: uiux }
-          - { label: Graphic design, value: graphic-design }
-        hint: Decides which Work filters show the project. Choose both for a logo with an app.
+          - { label: Brand identity & logos, value: graphic-design }
+          - { label: Posters & illustration, value: posters }
+          - { label: Invitations, value: invitations }
+          - { label: UI/UX design, value: uiux }
+          - { label: AI visuals & social, value: ai-visuals }
+        hint: Decides which Work filters show the project. Choose more than one for, say, a logo with an app.
       - name: year
         label: Year
         widget: number
@@ -569,14 +575,32 @@ singletons:
     editor:
       preview: false
     fields:
-      - name: uiux
-        label: UI/UX
+      - name: graphicDesign
+        label: Brand identity & logos
         widget: object
         fields:
           - { name: title, label: Name, widget: string, maxlength: 40 }
           - { name: description, label: One line about it, widget: text, maxlength: 200 }
-      - name: graphicDesign
-        label: Graphic design
+      - name: posters
+        label: Posters & illustration
+        widget: object
+        fields:
+          - { name: title, label: Name, widget: string, maxlength: 40 }
+          - { name: description, label: One line about it, widget: text, maxlength: 200 }
+      - name: invitations
+        label: Invitations
+        widget: object
+        fields:
+          - { name: title, label: Name, widget: string, maxlength: 40 }
+          - { name: description, label: One line about it, widget: text, maxlength: 200 }
+      - name: uiux
+        label: UI/UX design
+        widget: object
+        fields:
+          - { name: title, label: Name, widget: string, maxlength: 40 }
+          - { name: description, label: One line about it, widget: text, maxlength: 200 }
+      - name: aiVisuals
+        label: AI visuals & social
         widget: object
         fields:
           - { name: title, label: Name, widget: string, maxlength: 40 }

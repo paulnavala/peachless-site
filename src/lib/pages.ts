@@ -19,6 +19,7 @@ import {
   type Project,
 } from './content';
 import {
+  DISCIPLINE_COPY_KEYS,
   DISCIPLINES,
   plainPageSchema,
   SECTION_TYPES,
@@ -56,6 +57,8 @@ export interface DisciplineEntry {
   description: string;
   href: string;
   count: string;
+  /** How many there are. A kind with none yet shows as coming soon, with no link. */
+  total: number;
   image?: { image: ImageMetadata; panel: string; fit: 'cover' | 'contain' };
   /** Colour atmosphere of the project the preview comes from. */
   theme?: Record<string, string>;
@@ -102,7 +105,7 @@ interface SectionData {
     lede?: string;
     current: WorkFilter;
     counts: Record<string, number>;
-    labels: { graphicDesign: string; uiux: string };
+    labels: Record<Discipline, string>;
     tools: { tool: Tool; count: number }[];
   };
   'work-list': { heading: string; projects: Project[] };
@@ -183,23 +186,31 @@ async function disciplineEntries(projects: Project[], photos: Photo[]): Promise<
     const pick = list.find((p) => p.data.cover.fit === 'cover') ?? list[0];
     return { list, pick };
   };
-  const uiux = firstOf('uiux');
-  const graphic = firstOf('graphic-design');
-  // Shared projects lead with their screens, so Graphic design previews a project
-  // that is graphic design alone.
-  const graphicPreview = graphic.list.find((p) => !p.data.disciplines.includes('uiux')) ?? graphic.list[0];
   const preview = (project?: Project) =>
     project && {
       image: { image: project.data.cover.image, panel: project.data.cover.panel, fit: project.data.cover.fit },
       theme: projectTheme(project.data.accent),
     };
+  const kinds = DISCIPLINES.map((discipline) => {
+    const { list, pick } = firstOf(discipline);
+    // Shared projects lead with their screens, so a kind previews a project that is
+    // that kind alone where it can.
+    const own = list.find((p) => p.data.disciplines.length === 1);
+    return {
+      ...copy[DISCIPLINE_COPY_KEYS[discipline]],
+      href: `/projects/${discipline}/`,
+      count: plural(list.length, 'project'),
+      total: list.length,
+      ...preview(discipline === 'uiux' ? pick : (own ?? pick)),
+    };
+  });
   return [
-    { ...copy.uiux, href: '/projects/uiux/', count: plural(uiux.list.length, 'project'), ...preview(uiux.pick) },
-    { ...copy.graphicDesign, href: '/projects/graphic-design/', count: plural(graphic.list.length, 'project'), ...preview(graphicPreview) },
+    ...kinds,
     {
       ...copy.photography,
       href: '/photography/',
       count: plural(photos.length, 'photo'),
+      total: photos.length,
       image: photos[0] && { image: photos[0].data.image, panel: 'none', fit: 'cover' },
     },
   ];
@@ -249,7 +260,8 @@ async function workViewOf(doc: PageDoc, { discipline, tool }: WorkViewOptions) {
     discipline === 'graphic-design'
       ? [...inView.filter((p) => p.data.disciplines.length === 1), ...inView.filter((p) => p.data.disciplines.length > 1)]
       : inView;
-  const named = { 'graphic-design': copy.graphicDesign, uiux: copy.uiux } as const;
+  const named = (d: Discipline) => copy[DISCIPLINE_COPY_KEYS[d]];
+  const countOf = (d: Discipline) => all.filter((p) => p.data.disciplines.includes(d)).length;
 
   /** A tool's page describes itself from its projects, so it needs no copy of its own. */
   const madeWith = (t: Tool) => {
@@ -264,7 +276,7 @@ async function workViewOf(doc: PageDoc, { discipline, tool }: WorkViewOptions) {
   const view = tool
     ? madeWith(tool)
     : discipline
-      ? { heading: named[discipline].title, lede: named[discipline].description, description: named[discipline].description }
+      ? { heading: named(discipline).title, lede: named(discipline).description, description: named(discipline).description }
       : {
           heading: header?.heading ?? doc.title,
           lede: header?.intro,
@@ -272,12 +284,15 @@ async function workViewOf(doc: PageDoc, { discipline, tool }: WorkViewOptions) {
         };
 
   // "Keep exploring": the other views, so the page never dead-ends. Three links
-  // at most, so they sit on one line or stack.
+  // at most, so they sit on one line or stack: the next kinds with work in them.
+  const next = DISCIPLINES.filter((d) => d !== discipline && countOf(d) > 0);
+  const start = discipline ? DISCIPLINES.indexOf(discipline) : -1;
+  const ordered = [...next.filter((d) => DISCIPLINES.indexOf(d) > start), ...next.filter((d) => DISCIPLINES.indexOf(d) < start)];
   const others: Link[] = [
     ...(discipline || tool ? [{ link: '/projects/', label: 'All work' }] : []),
-    ...DISCIPLINES.filter((d) => d !== discipline).map((d) => ({ link: `/projects/${d}/`, label: named[d].title })),
+    ...ordered.map((d) => ({ link: `/projects/${d}/`, label: named(d).title })),
     ...(tool ? [] : [{ link: '/photography/', label: copy.photography.title }]),
-  ];
+  ].slice(0, 3);
 
   return {
     ...view,
@@ -288,9 +303,9 @@ async function workViewOf(doc: PageDoc, { discipline, tool }: WorkViewOptions) {
     current: (tool ?? discipline ?? 'all') as WorkFilter,
     counts: {
       all: all.length,
-      ...Object.fromEntries(DISCIPLINES.map((d) => [d, all.filter((p) => p.data.disciplines.includes(d)).length])),
+      ...Object.fromEntries(DISCIPLINES.map((d) => [d, countOf(d)])),
     },
-    labels: { graphicDesign: copy.graphicDesign.title, uiux: copy.uiux.title },
+    labels: Object.fromEntries(DISCIPLINES.map((d) => [d, named(d).title])) as Record<Discipline, string>,
   };
 }
 
