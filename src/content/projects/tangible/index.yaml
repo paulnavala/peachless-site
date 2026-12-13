@@ -11,7 +11,7 @@ cover:
   panel: paper
   fit: contain
   original: tangible.webp
-  originalPanel: espresso
+  originalPanel: none
 accent: "#17132B"
 featured: false
 compact: true

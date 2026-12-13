@@ -231,7 +231,7 @@ async function disciplineEntries(projects: Project[], photos: Photo[]): Promise<
       href: `/projects/${discipline}/`,
       count: plural(list.length, 'project'),
       total: list.length,
-      ...preview(discipline === 'uiux' ? pick : (own ?? pick)),
+      ...preview(discipline === 'uiux' ? pick : (list.find((p) => p.data.disciplines.length === 1 && p.data.cover.fit === 'cover') ?? own ?? pick)),
     };
   });
   return [

@@ -124,15 +124,19 @@ const { reel, slices } = data;
     gap: var(--space-s);
   }
 
+  /* The orb and the peach share one square, centred on each other. */
+  .home-hero__orb,
+  .home-hero__peach {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
   .home-hero__orb {
-    position: absolute;
-    inset-block-start: 0;
-    inline-size: calc(var(--peach-h) * 1.55);
+    inline-size: calc(var(--peach-h) * 1.5);
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--gradient-orb);
     box-shadow: var(--shadow-lg);
-    translate: 0 calc(var(--peach-h) * -0.14);
   }
 
   .home-hero__peach {
@@ -141,7 +145,8 @@ const { reel, slices } = data;
     block-size: var(--peach-h);
     aspect-ratio: 312.94 / 435.1;
     rotate: -8deg;
-    margin-block-start: calc(var(--peach-h) * 0.13);
+    /* The leaf makes the mark top-heavy: nudge it down to sit in the orb's middle. */
+    translate: 0 calc(var(--peach-h) * -0.03);
   }
 
   .home-hero__peach :global(.peach-mark) {
@@ -167,10 +172,11 @@ const { reel, slices } = data;
   }
 
   .home-hero__cards {
+    grid-area: 2 / 1;
     display: grid;
     gap: var(--space-2xs);
     inline-size: min(100%, 24rem);
-    margin: var(--space-l) 0 0;
+    margin: var(--space-s) 0 0;
     position: relative;
   }
 
@@ -185,6 +191,7 @@ const { reel, slices } = data;
   }
 
   .home-hero__card-name {
+    white-space: nowrap;
     font-family: var(--font-display);
     font-size: var(--text-h3);
     font-weight: var(--weight-display-sm);
@@ -213,11 +220,12 @@ const { reel, slices } = data;
      slides out on its side when its slice or its card is hovered or focused. */
   @media (min-width: 64em) and (hover: hover) and (pointer: fine) {
     .home-hero__stage {
-      block-size: calc(var(--peach-h) * 1.65);
+      block-size: calc(var(--peach-h) * 1.7);
       align-content: center;
     }
 
     .home-hero__cards {
+      grid-area: 1 / 1;
       position: absolute;
       inset: 0;
       inline-size: auto;
@@ -242,18 +250,18 @@ const { reel, slices } = data;
     }
 
     .home-hero__card--work {
-      --ox: calc(var(--peach-h) * -0.66);
+      --ox: calc(var(--peach-h) * -0.72);
       --oy: calc(var(--peach-h) * -0.45);
     }
 
     .home-hero__card--photography {
-      --ox: calc(var(--peach-h) * 0.67);
-      --oy: calc(var(--peach-h) * -0.02);
+      --ox: calc(var(--peach-h) * 0.8);
+      --oy: calc(var(--peach-h) * 0.02);
     }
 
     .home-hero__card--behind {
-      --ox: calc(var(--peach-h) * 0.03);
-      --oy: calc(var(--peach-h) * 0.68);
+      --ox: calc(var(--peach-h) * 0.05);
+      --oy: calc(var(--peach-h) * 0.74);
     }
 
     .home-hero__card:is(:hover, :focus-within),
