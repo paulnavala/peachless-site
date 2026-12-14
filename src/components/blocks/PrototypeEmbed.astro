@@ -22,7 +22,7 @@ interface Props {
 }
 const { url, label, poster, fallback, projectTitle, frame = 'none' } = Astro.props;
 const still = poster ? { image: poster, panel: 'none', fit: 'cover' as const } : fallback;
-const embed = figmaEmbed(url);
+const embed = figmaEmbed(url, { deviceFrame: frame === 'none' });
 const buttonLabel = embed ? (label ?? `Try the ${projectTitle} prototype`) : 'Open the prototype in Figma';
 const note = embed ? 'Loads an interactive Figma prototype.' : 'Opens the interactive prototype in Figma, in a new tab.';
 // A phone keeps its screen's proportions; a window shows a 16:10 page.

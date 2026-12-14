@@ -17,6 +17,14 @@ describe('figmaEmbed', () => {
     expect(embed.searchParams.has('t')).toBe(false);
   });
 
+  it('leaves out Figma\'s device frame when the site draws its own', () => {
+    expect(new URL(figmaEmbed('https://www.figma.com/proto/abc/Name')!).searchParams.has('device-frame')).toBe(false);
+    const framed = new URL(figmaEmbed('https://www.figma.com/proto/abc/Name?scaling=scale-down&content-scaling=fixed', { deviceFrame: false })!);
+    expect(framed.searchParams.get('device-frame')).toBe('false');
+    expect(framed.searchParams.get('scaling')).toBe('scale-down-width');
+    expect(framed.searchParams.has('content-scaling')).toBe(false);
+  });
+
   it('keeps a prototype scaled to fit when the link does not say', () => {
     expect(new URL(figmaEmbed('https://www.figma.com/proto/abc/Name')!).searchParams.get('scaling')).toBe('scale-down');
   });
