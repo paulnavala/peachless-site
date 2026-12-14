@@ -22,6 +22,9 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
     projects.map((project, i) => {
       const { title, disciplines, year } = project.data;
       const cover = shownCover(project.data.cover, title);
+      // Each card keeps its cover's own shape (a poster tall, a set of screens
+      // wide), so no cover is cropped; within reason, so no card gets extreme.
+      const ratio = Math.min(Math.max(cover.image.width / cover.image.height, 3 / 4), 3 / 2);
       return (
         <li class="deck__item" {...(aboveFold && i === 0 ? {} : { 'data-reveal': '', style: { '--reveal-index': i } })}>
           <article class="deck-card card" data-testid="work-card">
@@ -29,7 +32,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
               class="deck-card__media card__media work-media"
               data-panel={cover.fit === 'cover' ? 'none' : cover.panel}
               data-cursor="View"
-              style={{ '--vt': `work-${project.id}` }}
+              style={{ '--vt': `work-${project.id}`, '--ratio': ratio.toFixed(4) }}
             >
               <Media image={cover.image} alt="" sizes="(min-width: 64em) 26rem, (min-width: 48em) 33vw, 100vw" fit="cover" priority={aboveFold && i === 0} />
             </div>
@@ -64,16 +67,21 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   @media (min-width: 48em) {
     .deck {
       grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-      align-items: start;
+      /* Covers keep their own shapes, so the cards stand on one line: the
+         titles align, and the pictures rise to their own heights. */
+      align-items: end;
+      padding-block-end: var(--space-xl);
     }
 
     .deck-card {
       rotate: -1.5deg;
     }
 
-    /* The middle card sits lower, so the three read as a loose hand of cards. */
+    /* The middle card sits lower, so the three read as a loose hand of cards.
+       (An offset, not a margin: the reveal owns the item's translate.) */
     .deck__item:nth-child(2) {
-      margin-block-start: var(--space-xl);
+      position: relative;
+      inset-block-start: var(--space-xl);
     }
 
     .deck__item:nth-child(2) .deck-card {
@@ -92,7 +100,6 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   }
 
   .deck-card__media {
-    --ratio: 4 / 5;
     margin-block-end: var(--space-xs);
     border-radius: var(--radius-xl);
     box-shadow: 0 24px 50px color-mix(in srgb, var(--terracotta) 22%, transparent);
