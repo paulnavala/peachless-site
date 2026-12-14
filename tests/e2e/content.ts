@@ -52,7 +52,7 @@ export interface ProjectData {
   outcome?: string;
   tools?: string[];
   year?: number;
-  cover: { image: string; alt: string; panel?: string; fit?: string };
+  cover: { image: string; alt: string; panel?: string; fit?: string; original?: string; originalPanel?: string; zoom?: string };
   accent?: string;
   featured?: boolean;
   compact?: boolean;

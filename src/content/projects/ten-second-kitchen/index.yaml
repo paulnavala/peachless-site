@@ -43,12 +43,9 @@ blocks:
 
       The rules: vertical 9:16, no subtitles or written words, cooking sounds only and no music, a set that matches the season, hands at the edge of the frame and no faces.
   - type: gallery
-    heading: From prompt to frame
+    heading: Frames from the Shorts
     frame: phone
     images:
-      - image: prompt-bomb.jpg
-        alt: The prompt for the hot chocolate bomb Short, shown beside the clip
-        caption: The prompt behind a clip
       - image: short-bomb.jpg
         alt: A frame from the hot chocolate bomb Short
         caption: Hot chocolate bomb

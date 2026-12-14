@@ -32,8 +32,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // The cover is shown whole, in a frame its own shape: a poster stands tall, a
 // slide stays a slide, and nothing is cropped or blown up. Only a logo on a
 // panel keeps the wide frame, with room around it.
-const logo = cover.fit === 'contain' && cover.panel !== 'none';
-const ratio = logo ? 16 / 9 : Math.min(Math.max(cover.image.width / cover.image.height, 0.5), 2.4);
+// A logo whose card is in the peachless colours opens in its own colours.
+const art = cover.original
+  ? { image: cover.original, panel: cover.originalPanel, fit: cover.originalPanel === 'none' ? ('cover' as const) : ('contain' as const), alt: `The ${title} logo in its own colours` }
+  : { image: cover.image, panel: cover.panel, fit: cover.fit, alt: cover.alt };
+const logo = art.fit === 'contain' && art.panel !== 'none';
+const ratio = logo ? 16 / 9 : Math.min(Math.max(art.image.width / art.image.height, 0.5), 2.4);
 const tall = !logo && ratio < 1;
 const zoom = !logo && cover.zoom ? await getImage({ src: cover.zoom, format: 'webp', width: Math.min(cover.zoom.width, 2800) }) : undefined;
 ---
@@ -110,11 +114,11 @@ const zoom = !logo && cover.zoom ? await getImage({ src: cover.zoom, format: 'we
   <div class="container container--wide">
     <div
       class:list={['project-hero__media work-media', { 'project-hero__media--shaped': !logo, 'project-hero__media--tall': tall }]}
-      data-panel={logo ? cover.panel : 'none'}
+      data-panel={logo ? art.panel : 'none'}
       data-loupe={zoom?.src}
       style={{ '--vt': `work-${project.id}`, '--ratio': String(ratio) }}
     >
-      <Media image={cover.image} alt={cover.alt} sizes={tall ? '(min-width: 48em) 34rem, 100vw' : '(min-width: 90rem) 90rem, 100vw'} fit={logo ? cover.fit : 'cover'} priority />
+      <Media image={art.image} alt={art.alt} sizes={tall ? '(min-width: 48em) 34rem, 100vw' : '(min-width: 90rem) 90rem, 100vw'} fit={logo ? art.fit : 'cover'} priority />
       {zoom && <div class="loupe" aria-hidden="true" />}
     </div>
     {zoom && <p class="project-hero__hint">Move over the poster to look closer.</p>}

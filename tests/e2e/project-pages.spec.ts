@@ -14,7 +14,9 @@ test.describe('project pages', () => {
         'content',
         project.data.seo?.description || project.data.summary
       );
-      await expect(page.locator('.project-hero__media img')).toHaveAttribute('alt', project.data.cover.alt);
+      // A logo shown in the peachless colours on its card opens in its own colours.
+      const alt = project.data.cover.original ? `The ${project.data.title} logo in its own colours` : project.data.cover.alt;
+      await expect(page.locator('.project-hero__media img')).toHaveAttribute('alt', alt);
 
       const next = nextOf(project.id);
       if (next) {
