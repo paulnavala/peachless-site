@@ -10,11 +10,11 @@ tools:
   - figma
   - lovable
 cover:
-  image: dv-home.webp
+  image: dv-cover.webp
   alt: DocVault client home, with the customer’s machine cells and their documentation
   panel: none
   fit: cover
-accent: "#1E3D69"
+accent: "#A8191A"
 featured: true
 hidden: false
 order: 3
@@ -26,21 +26,27 @@ blocks:
     heading: The screens
     frame: browser
     images:
+      - image: dv-login.webp
+        alt: DocVault sign-in page, with Microsoft sign-in and a login link
+        caption: Sign in
       - image: dv-home.webp
-        alt: Client home with the customer’s machine cells
+        alt: Client home with the customer’s machine cells, each with its documents, users and QR codes
         caption: Client home with machine cells
       - image: dv-docs.webp
-        alt: Documentation viewer with a manual open beside its contents
-        caption: Documentation viewer
+        alt: Documentation for one machine cell, with the manual’s chapters beside the start-up sequence
+        caption: Cell documentation
       - image: dv-ai.webp
-        alt: AI assistant answering a question from the cell’s documents
+        alt: AI assistant answering questions from the cell’s documents, beside the document list
         caption: AI document assistant
-      - image: dv-dashboard.webp
-        alt: Admin dashboard for cells, users and QR codes
-        caption: Admin dashboard
-      - image: dv-portal.webp
-        alt: Portal overview page
-        caption: Portal overview
+      - image: dv-cells.webp
+        alt: Admin page listing the machine cells, with a card to add a new one
+        caption: Manage cells
+      - image: dv-users.webp
+        alt: Admin page listing users and the cells they can open
+        caption: Manage users
+      - image: dv-qr.webp
+        alt: QR code generator for a machine cell, ready to download
+        caption: QR codes for the shop floor
   - type: text
     heading: My role
     body: Sole designer, from the first screens to the finished portal. The working version was built by tangible.
