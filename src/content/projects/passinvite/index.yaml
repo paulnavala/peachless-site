@@ -6,6 +6,8 @@ disciplines:
 year: 2026
 client: PassInvite
 role: Designer
+tools:
+  - lovable
 cover:
   image: col-sunflower.webp
   alt: "The Sunflower invitation: the opened card, two scenes further down and the sealed envelope"

@@ -25,10 +25,12 @@ test.describe('project pages', () => {
       await expect(page.locator('main [data-next-step]')).toHaveCount(1);
     });
 
-    test(`/projects/${project.id}/ has chapters, its own colour and its device frames`, async ({ page }) => {
+    test(`/projects/${project.id}/ has chapters, the site’s peach, its own colour behind logos, and its device frames`, async ({ page }) => {
       await page.goto(`/projects/${project.id}/`);
       const article = page.locator('article.project');
-      await expect(article).toHaveAttribute('style', project.data.accent ? /--project-tint:\s*#[0-9a-f]{6}/i : /--project-tint:/);
+      // Bands stay peach on every project; the accent only colours logo panels.
+      await expect(article).toHaveAttribute('style', /--project-tint:\s*var\(--blush\)/);
+      if (project.data.accent) await expect(article).toHaveAttribute('style', /--project-tint-deep:\s*#[0-9a-f]{6}/i);
 
       // Every headed block is an anchored chapter; three or more get a list.
       const chapters = storyChapters(project.data.blocks);

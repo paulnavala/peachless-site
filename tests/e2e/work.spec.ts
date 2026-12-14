@@ -94,6 +94,17 @@ test.describe('Work index', () => {
     }
   });
 
+  test('clicking “View case study” opens the project, like the title does', async ({ page }) => {
+    await page.goto('/projects/');
+    const card = page.locator('[data-testid="work-card"]').first();
+    const href = await card.locator('.card__link').getAttribute('href');
+    await card.locator('.project-card__cta').scrollIntoViewIfNeeded();
+    await card.hover();
+    const box = (await card.locator('.project-card__cta').boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
   test('photography is one of the kinds of work: its chip opens the gallery, where the menu marks Work', async ({ page }) => {
     test.skip(publishedPhotos().length === 0, 'no photographs');
     await page.goto('/projects/');

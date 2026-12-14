@@ -9,6 +9,8 @@ challenge: Make hundreds of ten-second clips, generated with AI, still look like
 outcome: 35,300 views in the first week after launch, on five platforms, with up to four Shorts a day in the holiday season.
 tools:
   - illustrator
+  - google-flow
+  - claude
 cover:
   image: xmas-hot_chocolate_bomb_melting_in.webp
   alt: A hot chocolate bomb melting in a mug, a frame from a 10-Second Kitchen Short
@@ -87,11 +89,7 @@ blocks:
     heading: A stopwatch around the 10
     caption: The profile mark for every platform. The dial is the ten seconds of each recipe, in tomato red and espresso brown on cream, and it stays readable at the size of a profile picture.
     variants:
-      - image: logo.webp
+      - image: logo-cut.webp
         alt: The 10-Second Kitchen logo, a stopwatch dial around the number 10
         label: Profile mark
-        panel: none
-      - image: logo-cut.webp
-        alt: The 10-Second Kitchen mark on its own
-        label: The mark alone
         panel: paper

@@ -42,17 +42,31 @@ export function disciplineList(disciplines: readonly Discipline[]): string {
 }
 
 // The order is the "Made with" filter's: interface tools first.
-export const TOOLS = ['figma', 'xd', 'miro', 'illustrator', 'photoshop', 'indesign', 'canva', 'lightroom'] as const;
+/** Every tool Patricia works with, in the order they are shown: interface tools first. */
+export const TOOLS = [
+  'figma',
+  'figma-make',
+  'lovable',
+  'miro',
+  'illustrator',
+  'photoshop',
+  'indesign',
+  'lightroom',
+  'google-flow',
+  'claude',
+] as const;
 export type Tool = (typeof TOOLS)[number];
 export const TOOL_LABELS: Record<Tool, string> = {
-  photoshop: 'Photoshop',
-  illustrator: 'Illustrator',
-  indesign: 'InDesign',
-  canva: 'Canva',
-  xd: 'Adobe XD',
   figma: 'Figma',
+  'figma-make': 'Figma Make',
+  lovable: 'Lovable',
   miro: 'Miro',
+  illustrator: 'Illustrator',
+  photoshop: 'Photoshop',
+  indesign: 'InDesign',
   lightroom: 'Lightroom',
+  'google-flow': 'Google Flow',
+  claude: 'Claude',
 };
 
 /** A project's tools in the site's order, whatever order its file lists them in. */
@@ -192,6 +206,9 @@ export const projectSchema = <T extends z.ZodType>(image: () => T) =>
       // hover and focus, on a background of their own.
       original: image().optional(),
       originalPanel: z.enum(PANELS).default('accent'),
+      // A poster can be looked at up close: a larger picture, seen through a
+      // round magnifier when the pointer is over the cover on its page.
+      zoom: image().optional(),
     }),
     accent: z.string().regex(HEX_RE).optional(),
     featured: z.boolean().default(false),

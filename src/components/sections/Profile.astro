@@ -48,10 +48,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <ul class="cluster about-tools" role="list">
               {tools.map(({ tool, count }) => (
                 <li>
-                  <a class="chip" href={`/projects/tools/${tool}/`}>
-                    {TOOL_LABELS[tool]}
-                    <span class="chip__count">{count}</span>
-                  </a>
+                  {count > 0 ? (
+                    <a class="chip" href={`/projects/tools/${tool}/`}>
+                      {TOOL_LABELS[tool]}
+                      <span class="chip__count">{count}</span>
+                    </a>
+                  ) : (
+                    <span class="chip chip--static">{TOOL_LABELS[tool]}</span>
+                  )}
                 </li>
               ))}
             </ul>

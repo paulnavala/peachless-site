@@ -153,7 +153,10 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
     max-width: 52ch;
   }
 
+  /* Only a cue: clicks go through it to the card's link (its own translate and
+     opacity would otherwise lift it above the link and swallow the click). */
   .project-card__cta {
+    pointer-events: none;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;

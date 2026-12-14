@@ -9,6 +9,7 @@ challenge: Give people a place to write down the moments when music moved them, 
 outcome: A working app prototype built in Figma Make, with fifteen genres and every story in eight languages.
 tools:
   - figma
+  - figma-make
 cover:
   image: cover.webp
   alt: Melody Memoirs in a browser window, its welcome page in light mode, beside a phone showing the same page in dark mode

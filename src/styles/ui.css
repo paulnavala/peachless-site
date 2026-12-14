@@ -203,6 +203,14 @@
     color: var(--color-text);
   }
 
+  /* A chip that names something but leads nowhere: no hover, a quieter edge. */
+  .chip--static,
+  .chip--static:hover {
+    border-style: dashed;
+    background: transparent;
+    border-color: var(--color-border-strong);
+  }
+
   .chip[aria-current] {
     background: var(--espresso);
     border-color: var(--espresso);

@@ -101,4 +101,13 @@ describe('project tints', () => {
     });
     expect(Object.keys(projectTheme('#0071BC'))).toEqual(['--project-tint', '--project-tint-deep', '--project-ink']);
   });
+
+  it('keep bands and numbers in the site’s peach whatever the accent; the accent only colours logo panels', () => {
+    for (const accent of ['#0071BC', '#1E3D69', '#3F7823']) {
+      const theme = projectTheme(accent);
+      expect(theme['--project-tint']).toBe('var(--blush)');
+      expect(theme['--project-ink']).toBe('var(--color-accent-text)');
+      expect(theme['--project-tint-deep']).toMatch(/^#|^oklch|^rgb/);
+    }
+  });
 });

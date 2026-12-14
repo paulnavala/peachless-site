@@ -49,11 +49,6 @@ blocks:
         hex: "#FDF6F0"
       - name: Muted black
         hex: "#030303"
-  - type: image
-    image: brand-book-overview.svg
-    alt: All ten pages of the peachless. brand book laid out side by side
-    caption: The brand book at a glance.
-    size: wide
   - type: guidelines
     heading: Read the brand book
     pages:

@@ -143,13 +143,15 @@ collections:
         hint: Shown on the project page. Each one also adds the project to that tool’s “Made with” filter on the Work page.
         options:
           - { label: Figma, value: figma }
-          - { label: Adobe XD, value: xd }
+          - { label: Figma Make, value: figma-make }
+          - { label: Lovable, value: lovable }
           - { label: Miro, value: miro }
           - { label: Illustrator, value: illustrator }
           - { label: Photoshop, value: photoshop }
           - { label: InDesign, value: indesign }
-          - { label: Canva, value: canva }
           - { label: Lightroom, value: lightroom }
+          - { label: Google Flow, value: google-flow }
+          - { label: Claude, value: claude }
       - name: cover
         label: Cover image
         widget: object
@@ -185,6 +187,12 @@ collections:
             choose_url: false
             required: false
             hint: For a logo whose cover is in the peachless colours. People see its own colours when they hover over it or reach it with the keyboard.
+          - name: zoom
+            label: Larger picture for the magnifier
+            widget: image
+            choose_url: false
+            required: false
+            hint: For a poster. A big version of the cover (at least twice its size). On the project page, a round magnifier shows it up close wherever the pointer is.
           - name: originalPanel
             label: Background behind the original colours
             widget: select

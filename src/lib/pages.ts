@@ -446,7 +446,13 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
           photo: section.photo ? widest(photos.filter((p) => p.data.featured)) ?? widest(photos) : undefined,
         };
       case 'profile':
-        return { portrait: portrait.image, portraitAlt: portrait.alt, resume: site.resume, tools: toolCounts(projects, TOOLS) };
+        return {
+          portrait: portrait.image,
+          portraitAlt: portrait.alt,
+          resume: site.resume,
+          // Every tool she works with; the ones with projects open that work.
+          tools: TOOLS.map((tool) => ({ tool, count: projects.filter((p) => p.data.tools.includes(tool)).length })),
+        };
       case 'contact': {
         const form = (await getSingleton('form')).data;
         return { emails: site.emails, socials: site.socials, resume: site.resume, endpoint: form.endpoint, hiddenFields: form.hidden };

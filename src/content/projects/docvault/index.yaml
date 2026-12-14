@@ -8,6 +8,7 @@ challenge: Give every machine cell its own manuals, an assistant that answers fr
 outcome: A client home, a documentation viewer, an AI document assistant and admin pages for cells, users and QR codes.
 tools:
   - figma
+  - lovable
 cover:
   image: dv-home.webp
   alt: DocVault client home, with the customer’s machine cells and their documentation

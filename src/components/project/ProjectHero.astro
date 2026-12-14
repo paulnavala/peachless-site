@@ -5,6 +5,7 @@
 import type { Project } from '../../lib/content';
 import type { Chapter } from '../../lib/chapters';
 import { DISCIPLINE_LABELS, TOOL_LABELS, disciplineList, sortDisciplines, sortTools } from '../../lib/content-schema';
+import { getImage } from 'astro:assets';
 import ArrowLink from '../ui/ArrowLink.astro';
 import Media from '../ui/Media.astro';
 
@@ -28,6 +29,13 @@ const credits = [
 ].filter((c) => c.value);
 const toolLinks = sortTools(tools).map((t) => ({ href: `/projects/tools/${t}/`, label: TOOL_LABELS[t] }));
 const pad = (n: number) => String(n).padStart(2, '0');
+// The cover is shown whole, in a frame its own shape: a poster stands tall, a
+// slide stays a slide, and nothing is cropped or blown up. Only a logo on a
+// panel keeps the wide frame, with room around it.
+const logo = cover.fit === 'contain' && cover.panel !== 'none';
+const ratio = logo ? 16 / 9 : Math.min(Math.max(cover.image.width / cover.image.height, 0.5), 2.4);
+const tall = !logo && ratio < 1;
+const zoom = !logo && cover.zoom ? await getImage({ src: cover.zoom, format: 'webp', width: Math.min(cover.zoom.width, 2800) }) : undefined;
 ---
 <header class="project-hero">
   <div class="container project-hero__top">
@@ -100,11 +108,40 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
   </div>
   <div class="container container--wide">
-    <div class="project-hero__media work-media" data-panel={cover.panel} style={{ '--vt': `work-${project.id}` }}>
-      <Media image={cover.image} alt={cover.alt} sizes="(min-width: 90rem) 90rem, 100vw" fit={cover.fit} priority />
+    <div
+      class:list={['project-hero__media work-media', { 'project-hero__media--shaped': !logo, 'project-hero__media--tall': tall }]}
+      data-panel={logo ? cover.panel : 'none'}
+      data-loupe={zoom?.src}
+      style={{ '--vt': `work-${project.id}`, '--ratio': String(ratio) }}
+    >
+      <Media image={cover.image} alt={cover.alt} sizes={tall ? '(min-width: 48em) 34rem, 100vw' : '(min-width: 90rem) 90rem, 100vw'} fit={logo ? cover.fit : 'cover'} priority />
+      {zoom && <div class="loupe" aria-hidden="true" />}
     </div>
+    {zoom && <p class="project-hero__hint">Move over the poster to look closer.</p>}
   </div>
 </header>
+
+<script>
+  // The large picture loads on the first hover, not with the page.
+  for (const box of document.querySelectorAll<HTMLElement>('[data-loupe]')) {
+    const lens = box.querySelector<HTMLElement>('.loupe');
+    if (!lens) continue;
+    const zoom = 2.6;
+    box.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && !lens.style.backgroundImage) lens.style.backgroundImage = `url("${box.dataset.loupe}")`;
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = box.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const half = lens.offsetWidth / 2;
+      lens.style.translate = `${x - half}px ${y - half}px`;
+      lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;
+      lens.style.backgroundPosition = `${half - x * zoom}px ${half - y * zoom}px`;
+    });
+  }
+</script>
 
 <style>
   .project-hero {
@@ -275,6 +312,62 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .project-hero__media :global(picture) {
     height: 100%;
+  }
+
+  /* The cover's own shape, never taller than the screen, centred. */
+  .project-hero__media--shaped {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    width: min(100%, calc((100svh - var(--header-h)) * 0.9 * var(--ratio)));
+    margin-inline: auto;
+  }
+
+  /* A poster or a phone-shaped frame stands no wider than a page of a book. */
+  .project-hero__media--tall {
+    width: min(100%, 34rem, calc((100svh - var(--header-h)) * 0.9 * var(--ratio)));
+    border-radius: var(--radius-lg);
+  }
+
+  /* The magnifier: a round lens that shows the large picture under the pointer. */
+  .loupe {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 11rem;
+    aspect-ratio: 1;
+    border: 3px solid var(--postcard);
+    border-radius: 50%;
+    background-repeat: no-repeat;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .project-hero__hint {
+    display: none;
+    margin-block-start: var(--space-xs);
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-loupe] {
+      cursor: zoom-in;
+    }
+
+    [data-loupe]:hover .loupe {
+      opacity: 1;
+    }
+
+    .project-hero__hint {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .loupe {
+      transition: opacity var(--duration-fast) var(--ease-standard);
+    }
   }
 
   /* A cropped cover is a screenshot: keep its top (the page's own header) in

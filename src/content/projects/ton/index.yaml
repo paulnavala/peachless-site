@@ -11,6 +11,8 @@ outcome: In a first-contact test with no walkthrough, people booked a room in ab
 tools:
   - figma
   - miro
+  - illustrator
+  - photoshop
 cover:
   image: cover.webp
   alt: "TON case study cover: Book a practice room, with the app on a phone"
