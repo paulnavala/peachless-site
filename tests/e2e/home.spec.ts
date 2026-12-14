@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures';
-import { disciplines, publishedPhotos, publishedProjects, sectionOf, sectionsOf } from './content';
+import { disciplines, plain, publishedPhotos, publishedProjects, sectionOf, sectionsOf } from './content';
 import { featured, hasPrototype, reelPicks } from '../../src/lib/project-order';
+import { DISCIPLINE_COPY_KEYS, DISCIPLINES } from '../../src/lib/content-schema';
 
 // An editor can reorder Home or take a section off it, so each check reads the
 // page's own file, and a section that isn't there isn't tested.
@@ -18,7 +19,7 @@ test.describe('home page', () => {
     await expect(h1).toHaveCount(1);
     await expect(h1).toContainText(hero.line1);
     await expect(h1).toContainText(hero.line2);
-    await expect(page.getByRole('link', { name: hero.primary.label })).toHaveAttribute('href', hero.primary.link);
+    await expect(page.locator('.home-hero').getByRole('link', { name: hero.primary.label })).toHaveAttribute('href', hero.primary.link);
     if (hero.secondary) {
       await expect(page.locator('.home-hero').getByRole('link', { name: hero.secondary.label })).toHaveAttribute('href', hero.secondary.link);
     }
@@ -43,18 +44,24 @@ test.describe('home page', () => {
   test('states what it believes', async ({ page }) => {
     test.skip(!manifesto, 'no statement on the page');
     await page.goto('/');
-    await expect(page.locator(`#${manifesto!.id}-title`)).toHaveText(manifesto!.heading);
+    await expect(page.locator(`#${manifesto!.id}-title`)).toHaveText(plain(manifesto!.heading));
   });
 
   test('lists the kinds of work', async ({ page }) => {
     test.skip(!crafts, 'not on the page');
     await page.goto('/');
+    // Every kind with work in it links to its Work page, in the site's order; a
+    // kind with none yet is listed without a link. Photography comes last.
+    const copy = disciplines();
+    const live = DISCIPLINES.filter((d) => publishedProjects().some((p) => p.data.disciplines.includes(d)));
     const links = page.locator('.disciplines .card__link');
-    await expect(links).toHaveCount(3);
-    await expect(links.nth(0)).toHaveAttribute('href', '/projects/uiux/');
-    await expect(links.nth(0)).toHaveText(disciplines().uiux.title);
-    await expect(links.nth(1)).toHaveAttribute('href', '/projects/graphic-design/');
-    await expect(links.nth(2)).toHaveAttribute('href', '/photography/');
+    await expect(links).toHaveCount(live.length + 1);
+    for (const [i, d] of live.entries()) {
+      await expect(links.nth(i)).toHaveAttribute('href', `/projects/${d}/`);
+      await expect(links.nth(i)).toHaveText(copy[DISCIPLINE_COPY_KEYS[d]].title);
+    }
+    await expect(links.nth(live.length)).toHaveAttribute('href', '/photography/');
+    await expect(page.locator('.discipline--soon')).toHaveCount(DISCIPLINES.length - live.length);
   });
 
   test('shows the selected stories', async ({ page }) => {
@@ -69,14 +76,22 @@ test.describe('home page', () => {
     }
   });
 
-  test('shows the photo strip, and says hello', async ({ page }) => {
+  test('shows postcards with where each was taken, the countries, and says hello', async ({ page }) => {
     await page.goto('/');
     if (strip) {
-      const links = page.locator('.photo-strip__link');
-      await expect(links).toHaveCount(Math.min(5, featured(publishedPhotos(), 5).length));
-      await expect(links.first()).toHaveAttribute('href', '/photography/');
+      const postcards = publishedPhotos().filter((p) => p.data.featured && p.data.country).slice(0, 3);
+      const links = page.locator('.postcard__link');
+      await expect(links).toHaveCount(postcards.length);
+      for (const [i, p] of postcards.entries()) {
+        await expect(links.nth(i)).toHaveAttribute('href', '/photography/');
+        await expect(links.nth(i).locator('.postcard__place')).toContainText(p.data.country!);
+      }
+      const countries = new Set(publishedPhotos().map((p) => p.data.country).filter(Boolean));
+      const places = page.locator('.photo-band__place');
+      await expect(places).toHaveCount(Math.min(5, countries.size));
+      await expect(places.first()).toHaveAttribute('href', /^\/photography\/\?place=[a-z-]+$/);
     }
-    if (teaser) await expect(page.locator(`#${teaser.id}-title`)).toHaveText(teaser.heading);
+    if (teaser) await expect(page.locator(`#${teaser.id}-title`)).toHaveText(plain(teaser.heading));
   });
 
   test('the hero reel previews work the page doesn’t show yet, out of the way of assistive tech', async ({ page }) => {

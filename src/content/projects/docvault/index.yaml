@@ -9,8 +9,8 @@ outcome: A client home, a documentation viewer, an AI document assistant and adm
 tools:
   - figma
 cover:
-  image: dv-cover.webp
-  alt: DocVault client portal shown on screen, with machine cells and their documentation
+  image: dv-home.webp
+  alt: DocVault client home, with the customer’s machine cells and their documentation
   panel: none
   fit: cover
 accent: "#1E3D69"
@@ -40,9 +40,6 @@ blocks:
       - image: dv-portal.webp
         alt: Portal overview page
         caption: Portal overview
-      - image: dv-components.webp
-        alt: The component library behind the portal
-        caption: Components
   - type: text
     heading: My role
-    body: Sole designer, from the first screens to the component library. The working version was built by tangible.
+    body: Sole designer, from the first screens to the finished portal. The working version was built by tangible.

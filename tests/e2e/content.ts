@@ -67,6 +67,8 @@ export interface PhotoData {
   image: string;
   alt: string;
   before?: string;
+  location?: string;
+  country?: string;
   featured?: boolean;
   hidden?: boolean;
   order?: number;
@@ -108,3 +110,6 @@ export const allRoutes = () => [
   '/contact/',
   ...customRoutes(),
 ];
+
+/** A heading as it reads on the page: words between *stars* are set in italics, the stars dropped. */
+export const plain = (text: string) => text.replace(/\*/g, '');

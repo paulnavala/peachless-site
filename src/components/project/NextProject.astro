@@ -21,7 +21,7 @@ const { title, summary, disciplines, cover, accent } = project.data;
       <h2
         id="next-project-title"
         class="next-project__title work-title"
-        data-size={title.length <= 12 ? 'short' : 'long'}
+        data-size={title.length <= 12 ? 'short' : title.length <= 24 ? 'long' : 'longer'}
         style={{ '--vt-title': `work-title-${project.id}` }}
       >
         <a class="next-project__link" href={`/projects/${project.id}/`} data-testid="next-project">{title}</a>
@@ -73,6 +73,11 @@ const { title, summary, disciplines, cover, accent } = project.data;
      ("peachless. / brand identity", never "peachless. / brand / identity"). */
   .next-project__title[data-size='long'] {
     font-size: min(var(--text-hero), 18cqi);
+  }
+
+  /* A title of a few words ("43rd Chicago Latino Film Festival") still keeps to two lines. */
+  .next-project__title[data-size='longer'] {
+    font-size: min(var(--text-hero), 11cqi);
   }
 
   .next-project__link {

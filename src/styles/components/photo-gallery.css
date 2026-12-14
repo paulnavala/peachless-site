@@ -1,5 +1,153 @@
 /* PhotographyGallery island (src/components/islands/PhotographyGallery.ts). */
 
+/* ── Numbers, places and the gallery's own heading ─────────────────────── */
+.pg-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-xl);
+  margin: 0 0 var(--space-xl);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+}
+
+.pg-stats li {
+  display: grid;
+}
+
+.pg-stats__n {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-display);
+  font-variant-numeric: lining-nums;
+  line-height: 1.1;
+  color: var(--color-heading);
+}
+
+.pg-places {
+  margin-block-end: var(--space-2xl);
+}
+
+.pg-places__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+  margin-block-end: var(--space-m);
+}
+
+.pg-places__title {
+  font-size: var(--text-h2);
+}
+
+.pg-places__intro {
+  color: var(--color-text-secondary);
+}
+
+.pg-places__all {
+  min-height: 2.75rem;
+  padding: 0 0.2em;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.pg-places__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 45%), 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A country: its first photograph, darkened at the foot for its name. */
+.pg-place {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: var(--space-s);
+  overflow: clip;
+  border: 3px solid var(--clay-light);
+  border-radius: var(--radius-lg);
+  background: var(--espresso);
+  color: var(--linen);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pg-place::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 30%, rgb(var(--espresso-rgb) / 0.75));
+}
+
+.pg-place[aria-pressed='true'] {
+  border-color: var(--espresso);
+  box-shadow: 0 0 0 2px var(--clay);
+}
+
+.pg-place__img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The name scales with its tile, so "Switzerland" stays one word on one line. */
+.pg-place__name {
+  font-family: var(--font-display);
+  font-size: min(var(--text-h3), 17cqi);
+  font-weight: var(--weight-display-sm);
+  line-height: 1.05;
+}
+
+.pg-place__count {
+  font-size: var(--text-small);
+}
+
+.pg-head {
+  display: grid;
+  gap: var(--space-3xs);
+  margin-block-end: var(--space-l);
+  scroll-margin-top: calc(var(--header-h-condensed) + var(--space-m));
+}
+
+.pg-head__kicker,
+.pg-head__count {
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.pg-head__title {
+  font-size: var(--text-h2);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pg-place__img {
+    transition: scale var(--duration-media) var(--ease-out);
+  }
+
+  .pg-place:is(:hover, :focus-visible) .pg-place__img {
+    scale: var(--hover-scale);
+  }
+}
+
 /* ── Grid ──────────────────────────────────────────────────────────────── */
 .pg-masonry {
   columns: 1;

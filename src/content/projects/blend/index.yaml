@@ -15,7 +15,7 @@ accent: "#DA5D18"
 featured: false
 compact: true
 hidden: false
-order: 10
+order: 11
 blocks:
   - type: text
     heading: The idea

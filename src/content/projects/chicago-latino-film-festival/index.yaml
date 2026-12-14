@@ -9,9 +9,9 @@ tools:
 cover:
   image: clff43.webp
   alt: "Poster for the 43rd Chicago Latino Film Festival: a cinema corridor where a film strip leads toward the screen"
-  panel: blush
+  panel: none
   fit: contain
-accent: "#67182E"
+accent: "#C2603F"
 featured: true
 hidden: false
 order: 1

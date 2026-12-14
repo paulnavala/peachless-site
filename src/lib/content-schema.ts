@@ -210,6 +210,7 @@ export const photoSchema = <T extends z.ZodType>(image: () => T) =>
     before: image().optional(),
     caption: opt(200),
     location: opt(80),
+    country: opt(60),
     featured: z.boolean().default(false),
     hidden: z.boolean().default(false),
     order: z.number().int().min(0).default(0),
@@ -400,10 +401,10 @@ export const sectionSchema = <T extends z.ZodType>(image: () => T) => z.discrimi
     lead: z.string().trim().min(1), // markdown
     action: link,
   }),
-  z.object({ ...sectionBase, type: z.literal('deck'), heading: req(120), intro: opt(400), action: link.optional() }),
-  z.object({ ...sectionBase, type: z.literal('disciplines'), heading: req(120), intro: opt(400) }),
-  z.object({ ...sectionBase, type: z.literal('photo-strip'), heading: req(120), intro: opt(400), action: link.optional() }),
-  z.object({ ...sectionBase, type: z.literal('about-teaser'), heading: req(80), body: req(400), linkLabel: req(40) }),
+  z.object({ ...sectionBase, type: z.literal('deck'), eyebrow: opt(40), heading: req(120), intro: opt(400), action: link.optional() }),
+  z.object({ ...sectionBase, type: z.literal('disciplines'), eyebrow: opt(40), heading: req(120), intro: opt(400) }),
+  z.object({ ...sectionBase, type: z.literal('photo-strip'), eyebrow: opt(40), heading: req(120), intro: opt(400), action: link.optional() }),
+  z.object({ ...sectionBase, type: z.literal('about-teaser'), eyebrow: opt(40), heading: req(80), body: req(400), linkLabel: req(40) }),
   z.object({
     ...sectionBase,
     type: z.literal('cta-band'),
@@ -413,6 +414,8 @@ export const sectionSchema = <T extends z.ZodType>(image: () => T) => z.discrimi
     links: z.array(link).max(3).default([]),
     // Work's views each link to the others, which no fixed list can do.
     auto: z.boolean().default(false),
+    // A featured photograph behind the band, darkened so the words stay readable.
+    photo: z.boolean().default(false),
   }),
   z.object({
     ...sectionBase,

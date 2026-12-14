@@ -6,17 +6,17 @@ year: 2026
 tools:
   - illustrator
 cover:
-  image: logo-peach.png
+  image: logo-peach-square.webp
   alt: "The tangible logo in peachless colours: a fingertip touching a network globe, beside the wordmark"
-  panel: paper
-  fit: contain
+  panel: none
+  fit: cover
   original: tangible.webp
   originalPanel: none
 accent: "#17132B"
 featured: false
 compact: true
 hidden: false
-order: 5
+order: 6
 blocks:
   - type: text
     heading: The idea

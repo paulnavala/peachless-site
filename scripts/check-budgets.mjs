@@ -39,11 +39,13 @@ const KB = 1024;
 // - Home CSS 14 → 17 (D redesign): the hero's peach with its three slice cards,
 //   the fortune peach (now on home as well as Contact) and the What I make rows
 //   with their samples. All of it is the home route's own CSS.
+// - Photography CSS 15 → 16 (D redesign): the gallery now opens on the page's
+//   numbers and a tile per country, which filters the photographs in place.
 const BUDGETS = [
   { name: 'Home', match: /^\/$/, js: 4, islands: 0, css: 17 },
   { name: 'Work', match: /^\/projects\/(graphic-design\/|posters\/|invitations\/|uiux\/|ai-visuals\/|logo-design\/|tools\/[^/]+\/)?$/, js: 4, islands: 0, css: 15 },
   { name: 'Project', match: /^\/projects\/[^/]+\/$/, js: 6, islands: 40, css: 16 },
-  { name: 'Photography', match: /^\/photography\/$/, js: 5, islands: 40, css: 15 },
+  { name: 'Photography', match: /^\/photography\/$/, js: 5, islands: 40, css: 16 },
   { name: 'Contact', match: /^\/contact\/$/, js: 6, islands: 40, css: 15 },
   { name: 'Page', match: /./, js: 4, islands: 0, css: 14 },
 ];

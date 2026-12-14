@@ -8,7 +8,6 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import {
   getDisciplineCopy,
-  getFeaturedPhotos,
   getFeaturedProjects,
   getPageDoc,
   getPortrait,
@@ -59,9 +58,20 @@ export interface DisciplineEntry {
   count: string;
   /** How many there are. A kind with none yet shows as coming soon, with no link. */
   total: number;
-  image?: { image: ImageMetadata; panel: string; fit: 'cover' | 'contain' };
-  /** Colour atmosphere of the project the preview comes from. */
-  theme?: Record<string, string>;
+  /** What shows behind the row on hover: a few logos, one poster or one picture. */
+  peek?: Peek;
+}
+
+export type Peek =
+  | { kind: 'logos'; images: ImageMetadata[] }
+  | { kind: 'poster'; image: ImageMetadata }
+  | { kind: 'image'; image: ImageMetadata };
+
+/** A country on the home page's photography band, leading to its photographs. */
+export interface PlaceLink {
+  name: string;
+  count: number;
+  href: string;
 }
 
 export interface GalleryItem {
@@ -70,6 +80,8 @@ export interface GalleryItem {
   alt: string;
   caption?: string;
   location?: string;
+  place?: string;
+  group: string;
   src: string;
   srcset: string;
   avifSrcset: string;
@@ -85,7 +97,7 @@ export type WorkFilter = 'all' | Discipline | Tool;
 /** What each section gets besides its own fields. */
 /** A slice of the hero's peach: where it leads and what it holds. */
 export interface HeroSlice {
-  key: 'work' | 'photography' | 'behind';
+  key: 'work' | 'behind' | 'collab';
   label: string;
   href: string;
   items: string[];
@@ -96,9 +108,9 @@ interface SectionData {
   grid: { opener: boolean };
   deck: { projects: Project[] };
   disciplines: { entries: DisciplineEntry[] };
-  'photo-strip': { photos: Photo[] };
-  'about-teaser': { portrait: ImageMetadata; portraitAlt: string };
-  'cta-band': { links: Link[] };
+  'photo-strip': { photos: Photo[]; places: PlaceLink[] };
+  'about-teaser': undefined;
+  'cta-band': { links: Link[]; photo?: Photo };
   profile: { portrait: ImageMetadata; portraitAlt: string; resume?: string; tools: { tool: Tool; count: number }[] };
   contact: {
     emails: { label: string; address: string }[];
@@ -107,7 +119,11 @@ interface SectionData {
     endpoint: string;
     hiddenFields: Record<string, string>;
   };
-  gallery: { items: GalleryItem[] };
+  gallery: {
+    items: GalleryItem[];
+    places: { slug: string; name: string; count: number; cover: { src: string; srcset: string } }[];
+    stats: { photos: number; countries: number; cities: number };
+  };
   'work-header': {
     heading: string;
     lede?: string;
@@ -115,6 +131,7 @@ interface SectionData {
     counts: Record<string, number>;
     labels: Record<Discipline, string>;
     tools: { tool: Tool; count: number }[];
+    photos: number;
   };
   'work-list': { heading: string; projects: Project[] };
   'work-logos': { projects: Project[] };
@@ -195,45 +212,44 @@ async function heroSlices(sections: Section[], nav: { label: string; href: strin
     const section = sections.find((s) => s.type === type);
     return section ? `#${section.id}-title` : page;
   };
-  const places = new Set(photos.map((p) => p.data.location).filter(Boolean)).size;
+  // Work holds every kind, photography included.
+  const kinds = [...DISCIPLINES.map((d) => copy[DISCIPLINE_COPY_KEYS[d]].title), ...(photos.length ? [copy.photography.title] : [])];
   return [
-    { key: 'work', label: label('/projects/', 'Work'), href: anchor('disciplines', '/projects/'), items: DISCIPLINES.map((d) => copy[DISCIPLINE_COPY_KEYS[d]].title) },
-    {
-      key: 'photography',
-      label: label('/photography/', 'Photography'),
-      href: anchor('photo-strip', '/photography/'),
-      items: ['Photo editing & retouching', places > 1 ? `${plural(photos.length, 'photograph')}, ${places} places` : plural(photos.length, 'photograph')],
-    },
+    { key: 'work', label: label('/projects/', 'Work'), href: anchor('disciplines', '/projects/'), items: kinds },
     { key: 'behind', label: label('/about/', 'About'), href: anchor('about-teaser', '/about/'), items: ['Who I am, how I work', 'and the tools I use'] },
+    { key: 'collab', label: label('/contact/', 'Contact'), href: anchor('cta-band', '/contact/'), items: ['Tell me about your project', 'and see how we start'] },
   ];
 }
 
 async function disciplineEntries(projects: Project[], photos: Photo[]): Promise<DisciplineEntry[]> {
   const copy = await getDisciplineCopy();
-  const firstOf = (discipline: Discipline) => {
-    const list = projects.filter((p) => p.data.disciplines.includes(discipline));
-    // Prefer a photographic cover for variety; fall back to the first project.
-    const pick = list.find((p) => p.data.cover.fit === 'cover') ?? list[0];
-    return { list, pick };
+  // Each row shows a different project, so no two samples repeat.
+  const used = new Set<string>();
+  const peekOf = (discipline: Discipline, list: Project[]): Peek | undefined => {
+    if (discipline === 'graphic-design') {
+      const logos = list.filter((p) => p.data.cover.fit === 'contain').slice(0, 3);
+      if (logos.length) return { kind: 'logos', images: logos.map((p) => p.data.cover.image) };
+    }
+    // Work the "Fresh from the studio" cards below don't already show comes first.
+    const fresh = list.filter((p) => !used.has(p.id)).sort((a, b) => Number(a.data.featured) - Number(b.data.featured));
+    const pick = fresh.find((p) => p.data.cover.fit === 'cover') ?? fresh[0] ?? list[0];
+    if (!pick) return undefined;
+    used.add(pick.id);
+    return pick.data.cover.fit === 'cover' ? { kind: 'image', image: pick.data.cover.image } : { kind: 'poster', image: pick.data.cover.image };
   };
-  const preview = (project?: Project) =>
-    project && {
-      image: { image: project.data.cover.image, panel: project.data.cover.panel, fit: project.data.cover.fit },
-      theme: projectTheme(project.data.accent),
-    };
   const kinds = DISCIPLINES.map((discipline) => {
-    const { list, pick } = firstOf(discipline);
-    // Shared projects lead with their screens, so a kind previews a project that is
-    // that kind alone where it can.
-    const own = list.find((p) => p.data.disciplines.length === 1);
+    const list = projects.filter((p) => p.data.disciplines.includes(discipline));
     return {
       ...copy[DISCIPLINE_COPY_KEYS[discipline]],
       href: `/projects/${discipline}/`,
       count: plural(list.length, 'project'),
       total: list.length,
-      ...preview(discipline === 'uiux' ? pick : (list.find((p) => p.data.disciplines.length === 1 && p.data.cover.fit === 'cover') ?? own ?? pick)),
+      peek: peekOf(discipline, list),
     };
   });
+  // Photography: a wide photograph, featured ones first.
+  const wide = (p: Photo) => p.data.image.width >= p.data.image.height;
+  const photo = photos.find((p) => p.data.featured && wide(p)) ?? photos.find(wide) ?? photos[0];
   return [
     ...kinds,
     {
@@ -241,10 +257,39 @@ async function disciplineEntries(projects: Project[], photos: Photo[]): Promise<
       href: '/photography/',
       count: plural(photos.length, 'photo'),
       total: photos.length,
-      image: photos[0] && { image: photos[0].data.image, panel: 'none', fit: 'cover' },
+      peek: photo && { kind: 'image', image: photo.data.image },
     },
   ];
 }
+
+/** The widest photograph: the one that suits a band best. */
+const widest = (photos: Photo[]) =>
+  photos.reduce<Photo | undefined>((best, p) => (!best || p.data.image.width / p.data.image.height > best.data.image.width / best.data.image.height ? p : best), undefined);
+
+/** Countries with how many photographs each has, most first. */
+export function placeLinks(photos: Photo[]): PlaceLink[] {
+  const counts = new Map<string, number>();
+  for (const p of photos) if (p.data.country) counts.set(p.data.country, (counts.get(p.data.country) ?? 0) + 1);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name, count]) => ({ name, count, href: `/photography/?place=${placeSlug(name)}` }));
+}
+
+export const placeSlug = (name: string) =>
+  name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** Photographs with no country, grouped together on the Photography page. */
+export const UNPLACED = 'Nature & moments';
+
+/** Where a photograph was taken, as its caption says it: "Bruges, Belgium". */
+export const placeOf = ({ location, country }: { location?: string; country?: string }) =>
+  [location && location !== country ? location : undefined, country].filter(Boolean).join(', ');
 
 async function galleryItems(): Promise<GalleryItem[]> {
   const entries = await getPublishedPhotos();
@@ -266,6 +311,8 @@ async function galleryItems(): Promise<GalleryItem[]> {
         alt: e.data.alt,
         caption: e.data.caption,
         location: e.data.location,
+        place: placeOf(e.data) || undefined,
+        group: placeSlug(e.data.country ?? UNPLACED),
         src: grid.src,
         srcset: grid.srcSet.attribute,
         avifSrcset: gridAvif.srcSet.attribute,
@@ -373,7 +420,8 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
   const projects = await getPublishedProjects();
   const photos = await getPublishedPhotos();
   const deck = shows('deck') ? await getFeaturedProjects() : [];
-  const strip = shows('photo-strip') ? (await getFeaturedPhotos(5)).slice(0, 5) : [];
+  // The postcards: featured photographs that say where they were taken.
+  const strip = shows('photo-strip') ? photos.filter((p) => p.data.featured && p.data.country).slice(0, 3) : [];
   const portrait = await getPortrait();
   const work = shows('work-header') ? await workViewOf(doc, options) : null;
 
@@ -391,21 +439,33 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
       case 'disciplines':
         return { entries: await disciplineEntries(projects, photos) };
       case 'photo-strip':
-        return { photos: strip };
-      case 'about-teaser':
-        return { portrait: portrait.image, portraitAlt: portrait.alt };
+        return { photos: strip, places: placeLinks(photos).slice(0, 5) };
       case 'cta-band':
-        return { links: section.auto ? (work?.others ?? section.links) : section.links };
+        return {
+          links: section.auto ? (work?.others ?? section.links) : section.links,
+          photo: section.photo ? widest(photos.filter((p) => p.data.featured)) ?? widest(photos) : undefined,
+        };
       case 'profile':
         return { portrait: portrait.image, portraitAlt: portrait.alt, resume: site.resume, tools: toolCounts(projects, TOOLS) };
       case 'contact': {
         const form = (await getSingleton('form')).data;
         return { emails: site.emails, socials: site.socials, resume: site.resume, endpoint: form.endpoint, hiddenFields: form.hidden };
       }
-      case 'gallery':
-        return { items: await galleryItems() };
+      case 'gallery': {
+        const items = await galleryItems();
+        // Countries, most photographs first; photographs with no country last.
+        const named = placeLinks(photos).map((p) => ({ name: p.name, count: p.count }));
+        const unplaced = photos.filter((p) => !p.data.country).length;
+        const groups = [...named, ...(unplaced ? [{ name: UNPLACED, count: unplaced }] : [])];
+        const places = groups.map(({ name, count }) => {
+          const first = items.find((item) => item.group === placeSlug(name))!;
+          return { slug: placeSlug(name), name, count, cover: { src: first.src, srcset: first.srcset } };
+        });
+        const cities = new Set(photos.filter((p) => p.data.location && p.data.location !== p.data.country).map((p) => p.data.location)).size;
+        return { items, places, stats: { photos: photos.length, countries: named.length, cities } };
+      }
       case 'work-header':
-        return { heading: work!.heading, lede: work!.lede, current: work!.current, counts: work!.counts, labels: work!.labels, tools: toolCounts(work!.all, TOOLS) };
+        return { heading: work!.heading, lede: work!.lede, current: work!.current, counts: work!.counts, labels: work!.labels, tools: toolCounts(work!.all, TOOLS), photos: photos.length };
       case 'work-list':
         return { heading: work!.heading, projects: work!.large };
       case 'work-logos':
@@ -429,9 +489,9 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
   return { plan, work, site, portrait, shows };
 }
 
+/** The page already invites people to the contact page in a band of its own. */
 function endsOnContactInvite(sections: Section[]): boolean {
-  const last = sections.at(-1);
-  return last?.type === 'cta-band' && last.links.some((l) => l.link === '/contact/');
+  return sections.some((s) => s.type === 'cta-band' && s.links.some((l) => l.link === '/contact/'));
 }
 
 export async function loadPage(id: string, options: WorkViewOptions = {}): Promise<LoadedPage> {

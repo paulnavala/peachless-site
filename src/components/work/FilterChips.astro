@@ -13,10 +13,12 @@ interface Props {
   labels: Record<Discipline, string>;
   /** The tools in use, in display order (toolCounts in lib/project-order.ts). */
   tools: { tool: Tool; count: number }[];
+  /** How many photographs there are: Photography is one of the kinds of work, on a page of its own. */
+  photos?: number;
 }
-const { current, counts, labels, tools } = Astro.props;
+const { current, counts, labels, tools, photos = 0 } = Astro.props;
 
-type Chip = { key: WorkFilter; label: string; href: string; count?: number };
+type Chip = { key: WorkFilter | 'photography'; label: string; href: string; count?: number };
 // A kind with no work yet gets no chip, so a filter never leads to an empty page.
 const kinds: Chip[] = [
   { key: 'all', label: 'All', href: '/projects/', count: counts.all },
@@ -26,6 +28,7 @@ const kinds: Chip[] = [
     href: `/projects/${d}/`,
     count: counts[d],
   })),
+  ...(photos > 0 ? [{ key: 'photography' as const, label: 'Photography', href: '/photography/', count: photos }] : []),
 ];
 const made: Chip[] = tools.map(({ tool, count }) => ({
   key: tool,
@@ -40,7 +43,7 @@ const rows = [
   ...(showTools ? [{ name: 'tools', chips: made, label: 'Made with' }] : []),
 ] as { name: string; chips: Chip[]; label?: string }[];
 ---
-<nav class="filter-chips" aria-label="Filter work">
+<nav class="filter-chips" aria-label="Filter work" data-filter-chips>
   {
     rows.map(({ name, chips, label }) => (
       <div class={`filter-chips__row filter-chips__row--${name}`}>
@@ -68,11 +71,27 @@ const rows = [
   }
 </nav>
 
+<script>
+  for (const row of document.querySelectorAll<HTMLElement>('[data-filter-chips] .filter-chips__row--kinds ul')) {
+    const current = row.querySelector<HTMLElement>('[aria-current]');
+    if (!current || row.scrollWidth <= row.clientWidth) continue;
+    const box = current.getBoundingClientRect();
+    row.scrollLeft += box.left - row.getBoundingClientRect().left - (row.clientWidth - box.width) / 2;
+  }
+</script>
+
 <style>
+  /* min-width: 0 all the way down, so a sliding row never widens the page. */
   .filter-chips {
     container-type: inline-size;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .filter-chips__row {
+    min-width: 0;
   }
 
   .filter-chips ul {
@@ -80,35 +99,26 @@ const rows = [
     --cluster-gap: var(--space-2xs);
   }
 
-  /* On phones, tighter pills keep the three on one line. */
-  @container (width < 24rem) {
+  /* On phones the kinds are one row that slides sideways, rather than a stack
+     that leaves one pill alone at the end. The current one is scrolled into view. */
+  @container (width < 40rem) {
     .filter-chips__row--kinds ul {
-      --cluster-gap: var(--space-3xs);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-block: var(--space-3xs);
+      padding-inline-end: var(--space-l);
+      -webkit-mask-image: linear-gradient(90deg, var(--ink-black) calc(100% - var(--space-l)), transparent);
+      mask-image: linear-gradient(90deg, var(--ink-black) calc(100% - var(--space-l)), transparent);
     }
 
-    .filter-chips__row--kinds .chip {
-      padding-inline: 0.8em;
-    }
-  }
-
-  /* Too narrow even so: All sits above the other two (never one pill alone at
-     the end), each as wide as its column, so the block reads even. */
-  @container (width < 19.5rem) {
-    .filter-chips__row--kinds ul {
-      display: grid;
-      grid-template-columns: repeat(2, max-content);
+    .filter-chips__row--kinds ul::-webkit-scrollbar {
+      display: none;
     }
 
     .filter-chips__row--kinds li {
-      display: grid;
-    }
-
-    .filter-chips__row--kinds li:first-child {
-      grid-column: 1 / -1;
-    }
-
-    .filter-chips__row--kinds .chip {
-      justify-content: center;
+      flex: none;
     }
   }
 

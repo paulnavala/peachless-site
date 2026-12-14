@@ -18,10 +18,12 @@ sections:
   - id: services
     type: disciplines
     surface: inverse
-    heading: What I make
+    eyebrow: Work
+    heading: What I make, *slice by slice*
     intro: Each line opens that part of Work. Pick one, or mix a few.
   - id: featured
     type: deck
+    eyebrow: Work · Newest
     heading: Fresh from the studio
     intro: The three newest projects. Each card opens its case study.
     action:
@@ -30,21 +32,33 @@ sections:
   - id: photography
     type: photo-strip
     surface: blush
-    sheet: true
-    heading: Postcards, place by place
-    intro: Photo editing and retouching. Every photograph here is shot and edited by me.
+    eyebrow: Photography
+    heading: Postcards, *place by place*
+    intro: "Photo editing & retouching: every photograph here is shot and edited by me. Pick a country to see its photographs."
     action:
       label: Open Photography
       link: /photography/
   - id: about-teaser
     type: about-teaser
-    heading: The one behind the peach.
+    eyebrow: Behind peachless.
+    heading: The one *behind the peach.*
     body: Who I am, how I work and the tools I use. The person who makes everything you see here.
     linkLabel: Read my story
+  - id: contact
+    type: cta-band
+    surface: inverse
+    photo: true
+    eyebrow: Contact
+    heading: Let’s create something *worth remembering.*
+    body: A brand, an invitation, a website or an app. The contact page has a short form and shows how we start.
+    links:
+      - label: Start a project
+        link: /contact/
+      - label: or write to i.am.peachless@gmail.com
+        link: mailto:i.am.peachless@gmail.com
   - id: fortune
     type: fortune
     surface: blush
-    sheet: true
     heading: Need a little luck first?
     intro: Tap the peach to crack open a fortune.
     fortunes:
@@ -60,13 +74,3 @@ sections:
       - Believe you can and you're halfway there.
       - Opportunities don't happen. You create them.
       - Everything you've ever wanted is on the other side of fear.
-  - id: contact
-    type: cta-band
-    surface: inverse
-    sheet: true
-    eyebrow: Contact
-    heading: Let’s create something worth remembering.
-    body: A brand, an invitation, a website or an app. The contact page has a short form and shows how we start.
-    links:
-      - label: Start a project
-        link: /contact/

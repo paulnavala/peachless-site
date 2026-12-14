@@ -81,6 +81,17 @@
     color: var(--color-heading);
   }
 
+  /* Emphasis in a heading: the peach italic of the brand book. */
+  :is(h1, h2, .t-h2) em {
+    font-style: italic;
+    font-weight: var(--weight-regular);
+    color: var(--color-accent-text);
+  }
+
+  [data-surface='inverse'] :is(h1, h2, .t-h2) em {
+    color: var(--clay);
+  }
+
   .t-h2 {
     font-size: var(--text-h2);
     font-weight: var(--weight-display);

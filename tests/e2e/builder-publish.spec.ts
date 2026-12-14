@@ -36,11 +36,14 @@ async function openBuilder(page: Page, fake: FakeGithub) {
   await page.waitForFunction(() => !document.querySelector('.canvas__status') && document.querySelector('.overlay'));
 }
 
+/** Edits the heading of Home's "What I make" rows: one line of the home file. */
 async function editStatement(page: Page, text: string) {
   await page.getByRole('tab', { name: 'Layers' }).click();
-  await page.locator('.layer__name', { hasText: 'Big statement' }).click();
-  await page.getByLabel('Statement', { exact: true }).fill(text);
+  await page.locator('.layer__name', { hasText: 'What I do' }).click();
+  await page.getByLabel('Heading', { exact: true }).fill(text);
 }
+
+const HEADING_IN_FRAME = '[data-section-type="disciplines"] [data-field="heading"]';
 
 const save = (page: Page) => page.getByRole('button', { name: 'Save draft' }).click();
 const preview = (page: Page) => page.getByRole('link', { name: 'Preview' });
@@ -79,7 +82,7 @@ test.describe('saving', () => {
     await editStatement(page, 'First.');
     await save(page);
     await expect(preview(page)).toBeVisible();
-    await page.getByLabel('Statement', { exact: true }).fill('Second.');
+    await page.getByLabel('Heading', { exact: true }).fill('Second.');
     await save(page);
     await expect(page.getByText('Draft saved')).toBeVisible();
     expect(fake.pulls()).toHaveLength(1);
@@ -90,7 +93,8 @@ test.describe('saving', () => {
     const fake = await githubWith(request);
     await openBuilder(page, fake);
     await page.getByRole('tab', { name: 'Layers' }).click();
-    await page.getByRole('button', { name: 'Move About teaser up' }).click();
+    // Photo strip last: the page would end without saying where to go next.
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Move Photo strip down' }).click();
     await save(page);
     await expect(page.getByRole('heading', { name: 'Fix these to save' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Pages end by sending people somewhere/ }).first()).toBeVisible();
@@ -127,7 +131,7 @@ test.describe('saving', () => {
     expect(after).toContain('href: /clients/');
     // Three lines in the middle of the menu, and nothing else moved.
     expect(after.split('\n').length - before.split('\n').length).toBe(3);
-    expect(after.indexOf('label: Clients')).toBeLessThan(after.indexOf('label: Contact'));
+    expect(after.indexOf('label: Clients')).toBeLessThan(after.indexOf('href: /contact/'));
   });
 
   test('a case study’s edit touches only its block, and adds no ids to the file', async ({ page, request }) => {
@@ -214,7 +218,7 @@ test.describe('publishing', () => {
     await editStatement(page, 'Saved.');
     await save(page);
     await expect(publish(page)).toBeVisible();
-    await page.getByLabel('Statement', { exact: true }).fill('Not saved yet.');
+    await page.getByLabel('Heading', { exact: true }).fill('Not saved yet.');
     await expect(publish(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Save draft' })).toBeVisible();
   });
@@ -275,7 +279,7 @@ test.describe('publishing', () => {
     await expect(publish(page)).toBeEnabled();
 
     const home = fake.read(REPO.main, HOME)!;
-    fake.push(REPO.main, { [HOME]: home.replace('heading: Selected work', 'heading: Sneak peek') }, 'A CMS edit');
+    fake.push(REPO.main, { [HOME]: home.replace('heading: Fresh from the studio', 'heading: Sneak peek') }, 'A CMS edit');
     await publish(page).click();
 
     await expect(page.getByText('Your changes are combined with it')).toBeVisible();
@@ -301,7 +305,7 @@ test.describe('publishing', () => {
     await expect(publish(page)).toBeEnabled();
 
     const home = fake.read(REPO.main, HOME)!;
-    fake.push(REPO.main, { [HOME]: home.replace('heading: Selected work', 'heading: Sneak peek') }, 'A CMS edit');
+    fake.push(REPO.main, { [HOME]: home.replace('heading: Fresh from the studio', 'heading: Sneak peek') }, 'A CMS edit');
     await publish(page).click();
     await expect(page.getByText('Your changes are combined with it')).toBeVisible();
 
@@ -318,7 +322,7 @@ test.describe('publishing', () => {
     await save(page);
     await expect(publish(page)).toBeEnabled();
     const home = fake.read(REPO.main, HOME)!;
-    const theirs = home.replace(/heading: Design isn.*/, 'heading: Theirs.');
+    const theirs = home.replace(/heading: What I make.*/, 'heading: Theirs.');
     fake.push(REPO.main, { [HOME]: theirs }, 'A CMS edit');
     await publish(page).click();
     await expect(page.getByText('Someone changed the same thing on the live site.')).toBeVisible();
@@ -353,7 +357,7 @@ test.describe('keeping work safe', () => {
     await page.waitForFunction(() => !document.querySelector('.canvas__status') && document.querySelector('.overlay'));
     await expect(page.getByText('Your unsaved changes are back.')).toBeVisible();
     await expect
-      .poll(() => page.locator('.canvas__frame').evaluate((f) => (f as HTMLIFrameElement).contentDocument!.querySelector('.manifesto__title')?.textContent))
+      .poll(() => page.locator('.canvas__frame').evaluate((f, sel) => (f as HTMLIFrameElement).contentDocument!.querySelector(sel)?.textContent, HEADING_IN_FRAME))
       .toBe('Don’t lose this.');
     await expect(page.getByRole('button', { name: 'Save draft' })).toBeVisible();
   });
@@ -369,7 +373,7 @@ test.describe('keeping work safe', () => {
     await openBuilder(elsewhere, fake);
     await expect(publish(elsewhere)).toBeEnabled();
     await expect
-      .poll(() => elsewhere.locator('.canvas__frame').evaluate((f) => (f as HTMLIFrameElement).contentDocument!.querySelector('.manifesto__title')?.textContent))
+      .poll(() => elsewhere.locator('.canvas__frame').evaluate((f, sel) => (f as HTMLIFrameElement).contentDocument!.querySelector(sel)?.textContent, HEADING_IN_FRAME))
       .toBe('Saved here.');
     await elsewhere.close();
   });

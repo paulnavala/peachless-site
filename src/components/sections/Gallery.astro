@@ -7,7 +7,7 @@ const { section, data, last: _last, aboveFold: _aboveFold, class: className, ...
 ---
 <section id={section.id} class:list={['section photo-gallery', className]} aria-label={section.label} {...rest}>
   <div class="container">
-    <PhotographyGallery client:visible items={data.items} />
+    <PhotographyGallery client:visible items={data.items} places={data.places} stats={data.stats} />
   </div>
 </section>
 

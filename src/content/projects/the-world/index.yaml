@@ -15,7 +15,7 @@ accent: "#3F7823"
 featured: false
 compact: true
 hidden: false
-order: 13
+order: 14
 blocks:
   - type: text
     heading: The idea

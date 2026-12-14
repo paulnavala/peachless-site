@@ -485,12 +485,13 @@ collections:
                 raster_image: { format: webp, quality: 90, width: 3840, height: 3840 }
       - { name: caption, label: Caption, widget: string, maxlength: 200, required: false }
       - { name: location, label: Location, widget: string, maxlength: 80, required: false }
+      - { name: country, label: Country, widget: string, maxlength: 60, required: false, hint: "The country the photo was taken in, such as Malta. Photography groups photos by country; photos without one are shown under Nature & moments." }
       - name: featured
         label: Feature on the home page
         widget: boolean
         default: false
         required: false
-        hint: Featured photos appear in the photography strip on the home page.
+        hint: Featured photos appear as postcards on the home page (the first three that have a country).
       - { name: hidden, label: Hide from site, widget: boolean, default: false, required: false }
 
 singletons:

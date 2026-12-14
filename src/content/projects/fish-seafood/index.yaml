@@ -15,7 +15,7 @@ accent: "#0071BC"
 featured: false
 compact: true
 hidden: false
-order: 11
+order: 12
 blocks:
   - type: text
     heading: The idea

@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 import { waitForIsland } from './utils';
-import { sectionOf, site } from './content';
+import { plain, sectionOf, site } from './content';
 
 const contact = sectionOf('contact', 'contact')!;
 const emails = site().emails;
@@ -8,7 +8,7 @@ const emails = site().emails;
 test.describe('/contact', () => {
   test('shows the heading and every email address', async ({ page }) => {
     await page.goto('/contact');
-    await expect(page.locator('main')).toContainText(contact.heading);
+    await expect(page.locator('main')).toContainText(plain(contact.heading));
     // Scoped to the page's email block: the footer also renders the mailto links.
     for (const e of emails) {
       await expect(page.locator(`.contact-emails a[href="mailto:${e.address}"]`)).toBeVisible();

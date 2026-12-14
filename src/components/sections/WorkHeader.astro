@@ -12,7 +12,7 @@ const { heading, lede, current, counts, labels, tools } = data;
     <h1 class="work-header__title" data-field="heading">{heading}</h1>
     {lede && <p class="lede" data-field="intro">{lede}</p>}
     <div class="work-header__filters">
-      <FilterChips current={current} counts={counts} labels={labels} tools={tools} />
+      <FilterChips current={current} counts={counts} labels={labels} tools={tools} photos={data.photos} />
     </div>
   </div>
 </section>

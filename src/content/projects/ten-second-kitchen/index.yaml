@@ -1,0 +1,97 @@
+title: 10-Second Kitchen
+summary: A recipe channel with new Shorts every day. Real recipes, AI-generated visuals held together by one strict set of visual rules.
+disciplines:
+  - ai-visuals
+year: 2026
+client: Own channel, launched October 2026
+role: Brand, visual rules, generation, editing and publishing
+challenge: Make hundreds of ten-second clips, generated with AI, still look like one brand.
+outcome: 35,300 views in the first week after launch, on five platforms, with up to four Shorts a day in the holiday season.
+tools:
+  - illustrator
+cover:
+  image: xmas-hot_chocolate_bomb_melting_in.webp
+  alt: A hot chocolate bomb melting in a mug, a frame from a 10-Second Kitchen Short
+  panel: none
+  fit: cover
+accent: "#B5442E"
+featured: false
+hidden: false
+order: 4
+blocks:
+  - type: text
+    heading: The idea
+    body: A recipe channel I launched in October 2026, with new Shorts every day. The recipes are real. The visuals are generated with AI and held together by a strict set of visual rules, so hundreds of short clips still look like one brand.
+  - type: text
+    heading: What I do
+    body: |-
+      - AI-generated visuals, made with Google Flow
+      - Brand identity: logo, covers and thumbnails
+      - Prompt templates and visual rules, written with AI assistance
+      - Generation, selection and editing of every clip
+      - A publishing calendar across five platforms (YouTube, Instagram, TikTok, Pinterest and Facebook), with seasonal series
+  - type: text
+    heading: The template behind every clip
+    body: |-
+      Each Short follows the same ten-second structure.
+
+      - **0 to 2 seconds.** Opening: one mysterious or funny moment, with no speech.
+      - **2 to 8.5 seconds.** The recipe: four steps, with the ingredients added from above into a glass bowl.
+      - **8.5 to 10 seconds.** The finish: the dish ready, warm light and a slow push in.
+
+      The rules: vertical 9:16, no subtitles or written words, cooking sounds only and no music, a set that matches the season, hands at the edge of the frame and no faces.
+  - type: gallery
+    heading: From prompt to frame
+    frame: phone
+    images:
+      - image: prompt-bomb.jpg
+        alt: The prompt for the hot chocolate bomb Short, shown beside the clip
+        caption: The prompt behind a clip
+      - image: short-bomb.jpg
+        alt: A frame from the hot chocolate bomb Short
+        caption: Hot chocolate bomb
+      - image: short-rolls.jpg
+        alt: A frame from the cinnamon rolls Short
+        caption: Cinnamon rolls
+      - image: short-yule.jpg
+        alt: A frame from the chocolate yule log Short
+        caption: Chocolate yule log
+  - type: gallery
+    heading: Christmas series, 2026
+    images:
+      - image: xmas-hot_chocolate_bomb_melting_in.webp
+        alt: Cover with a hot chocolate bomb melting in a mug
+        caption: Hot chocolate bomb
+      - image: xmas-chocolate_yule_log_on_board.webp
+        alt: Cover with a chocolate yule log on a wooden board
+        caption: Chocolate yule log
+      - image: xmas-fork_pulling_cinnamon_roll_spiral.webp
+        alt: Cover with a fork pulling a cinnamon roll spiral
+        caption: Cinnamon roll spiral
+      - image: xmas-pulling_apart_christmas_tree_bread.webp
+        alt: Cover with hands pulling apart a Christmas tree bread
+        caption: Christmas tree bread
+      - image: xmas-meringue_pavlova_wreath_with_fruit.webp
+        alt: Cover with a meringue pavlova wreath topped with fruit
+        caption: Pavlova wreath
+      - image: xmas-cheese_snowmen_on_wooden_board.webp
+        alt: Cover with cheese snowmen on a wooden board
+        caption: Cheese snowmen
+      - image: xmas-layered_matcha_latte_on_table.webp
+        alt: Cover with a layered matcha latte on a table
+        caption: Layered matcha latte
+      - image: xmas-spoon_cracking_caramel_brulee_latte.webp
+        alt: Cover with a spoon cracking a caramel brûlée latte
+        caption: Caramel brûlée latte
+  - type: logo
+    heading: A stopwatch around the 10
+    caption: The profile mark for every platform. The dial is the ten seconds of each recipe, in tomato red and espresso brown on cream, and it stays readable at the size of a profile picture.
+    variants:
+      - image: logo.webp
+        alt: The 10-Second Kitchen logo, a stopwatch dial around the number 10
+        label: Profile mark
+        panel: none
+      - image: logo-cut.webp
+        alt: The 10-Second Kitchen mark on its own
+        label: The mark alone
+        panel: paper

@@ -12,7 +12,7 @@ cover:
   originalPanel: paper
 featured: false
 hidden: true
-order: 14
+order: 15
 blocks:
   - type: logo
     heading: The mark

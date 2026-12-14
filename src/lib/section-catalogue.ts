@@ -62,6 +62,8 @@ export interface SectionDef {
 
 const text = (key: string, label: string, hint?: string): FieldDef => ({ key, label, kind: 'text', hint });
 const area = (key: string, label: string, hint?: string): FieldDef => ({ key, label, kind: 'area', hint });
+/** A heading where words between *stars* are set in italics. */
+const styled = (key: string, label: string): FieldDef => ({ key, label, kind: 'inline-markdown', hint: 'Words between *stars* are set in italics.' });
 const link = (key: string, label = 'Goes to'): FieldDef => ({
   key,
   label,
@@ -105,7 +107,7 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
     note: 'A small line, the page title and a short introduction.',
     opener: true,
     once: true,
-    fields: [text('eyebrow', 'Small line'), text('heading', 'Page title'), area('intro', 'Introduction')],
+    fields: [text('eyebrow', 'Small line'), styled('heading', 'Page title'), area('intro', 'Introduction')],
   },
   grid: {
     name: 'Custom section',
@@ -132,7 +134,7 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
     once: true,
     published: true,
     notOn: ['work'],
-    fields: [text('heading', 'Heading'), area('intro', 'Introduction'), text('action.label', 'Link text'), link('action.link')],
+    fields: [text('eyebrow', 'Small line'), styled('heading', 'Heading'), area('intro', 'Introduction'), text('action.label', 'Link text'), link('action.link')],
   },
   disciplines: {
     name: 'What I do',
@@ -140,31 +142,37 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
     note: 'One large row per kind of work, each linking to it.',
     once: true,
     published: true,
-    fields: [text('heading', 'Heading'), area('intro', 'Introduction')],
+    fields: [text('eyebrow', 'Small line'), styled('heading', 'Heading'), area('intro', 'Introduction')],
   },
   'photo-strip': {
     name: 'Photo strip',
     group: 'Showing work',
-    note: 'A small collage that leads to the gallery.',
+    note: 'Three postcards and the countries with the most photographs, leading to the gallery.',
     once: true,
     published: true,
-    fields: [text('heading', 'Heading'), area('intro', 'Introduction'), text('action.label', 'Link text'), link('action.link')],
+    fields: [text('eyebrow', 'Small line'), styled('heading', 'Heading'), area('intro', 'Introduction'), text('action.label', 'Button text'), link('action.link')],
   },
   'about-teaser': {
     name: 'About teaser',
     group: 'Telling the story',
-    note: 'The portrait and a line about you, linking to About.',
+    note: 'The peach and a line about you, linking to About.',
     nextStep: true,
     once: true,
     notOn: ['about'],
-    fields: [text('heading', 'Heading'), area('body', 'Text'), text('linkLabel', 'Link text')],
+    fields: [text('eyebrow', 'Small line'), styled('heading', 'Heading'), area('body', 'Text'), text('linkLabel', 'Button text')],
   },
   'cta-band': {
     name: 'Closing links',
     group: 'Next steps',
     note: 'A band that sends people on to other pages.',
     nextStep: true,
-    fields: [text('eyebrow', 'Small line'), text('heading', 'Heading'), area('body', 'Text'), linkList],
+    fields: [
+      text('eyebrow', 'Small line'),
+      styled('heading', 'Heading'),
+      area('body', 'Text'),
+      linkList,
+      { key: 'photo', label: 'Show a photograph behind the band', kind: 'toggle' },
+    ],
   },
   profile: {
     name: 'About profile',
@@ -218,6 +226,8 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
     note: 'The little game: crack the peach for a fortune.',
     page: 'contact',
     alsoOn: ['home'],
+    // The closing game: the page above it has already said where to go next.
+    nextStep: true,
     once: true,
     fields: [
       text('heading', 'Heading'),

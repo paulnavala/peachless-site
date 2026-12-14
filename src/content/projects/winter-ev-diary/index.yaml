@@ -14,7 +14,7 @@ cover:
 accent: "#0E1F35"
 featured: false
 hidden: false
-order: 4
+order: 5
 blocks:
   - type: text
     heading: The idea

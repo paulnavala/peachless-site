@@ -24,6 +24,7 @@
   --espresso-rgb: 3 3 3;
   --linen-rgb: 253 246 240;
   --ink-black: #030303;        /* display headings: brand book muted black */
+  --postcard: #ffffff;         /* the white border of a photo postcard */
 
   /* Peach mark (brand book colour page) */
   --mark-outline: #010101;

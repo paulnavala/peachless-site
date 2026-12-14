@@ -41,18 +41,24 @@ test.describe('site chrome', () => {
     await expect(header).toHaveAttribute('data-condensed', '');
   });
 
-  test('footer invites contact and lists nav, emails and legal line', async ({ page }) => {
+  test('footer is one short line: the name, the pages, the contact address and the way back up', async ({ page }) => {
     await page.goto('/');
     const footer = page.locator('.site-footer');
-    if (settings.cta) {
-      await expect(footer.locator('#footer-cta-title')).toHaveText(settings.cta.heading);
-      await expect(footer.locator(`.site-footer__cta a[href="${settings.cta.buttonLink}"]`)).toBeVisible();
-    }
-    await expect(footer.locator('nav a')).toHaveCount(settings.nav.length);
-    for (const e of settings.emails) {
-      await expect(footer.locator(`.site-footer__main a[href="mailto:${e.address}"]`)).toBeVisible();
-    }
-    await expect(footer.locator('.site-footer__legal')).toContainText(settings.siteName ?? 'peachless.');
+    // Home already invites people to the contact page, so the footer doesn't again.
+    await expect(footer.locator('.site-footer__cta')).toHaveCount(0);
+    await expect(footer.locator('nav a')).toHaveCount(settings.nav.length + (settings.socials?.length ?? 0));
+    const email = settings.emails.find((e) => /contact/i.test(e.label)) ?? settings.emails.at(-1);
+    if (email) await expect(footer.locator(`.site-footer__main a[href="mailto:${email.address}"]`)).toBeVisible();
+    await expect(footer.locator('.site-footer__legal')).toContainText(`© ${new Date().getFullYear()}`);
+    await expect(footer.locator('.site-footer__legal a[href="#top"]')).toBeVisible();
+  });
+
+  test('footer invites contact on a page that does not end with an invitation of its own', async ({ page }) => {
+    test.skip(!settings.cta, 'no footer invitation set');
+    await page.goto('/about/');
+    const footer = page.locator('.site-footer');
+    await expect(footer.locator('#footer-cta-title')).toHaveText(settings.cta!.heading);
+    await expect(footer.locator(`.site-footer__cta a[href="${settings.cta!.buttonLink}"]`)).toBeVisible();
   });
 
   test('mobile menu opens as a modal, focuses the first link, closes on Escape and restores focus', async ({

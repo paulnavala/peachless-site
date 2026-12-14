@@ -5,21 +5,21 @@ disciplines:
   - uiux
 year: 2025
 client: Concept project
-role: "Sole designer: research, UX/UI, prototype and testing"
-challenge: Music students only learn that a practice room is taken by walking to it.
-outcome: In a small first-contact test with no walkthrough, people booked a room in about two minutes.
+role: "Sole designer: research, personas, UX/UI, prototype and testing"
+challenge: Students only learn that a practice room is taken by walking to it. In my survey of 12 students, every one had found a room occupied when they expected it free.
+outcome: In a first-contact test with no walkthrough, people booked a room in about two minutes.
 tools:
   - figma
   - miro
 cover:
   image: cover.webp
-  alt: "Three phones showing the TON app: booking a piano room, rooms recommended with their live availability, and upcoming practice sessions"
+  alt: "TON case study cover: Book a practice room, with the app on a phone"
   panel: none
   fit: cover
 accent: "#909CA8"
 featured: false
 hidden: false
-order: 6
+order: 7
 blocks:
   - type: text
     heading: The problem
@@ -80,3 +80,30 @@ blocks:
     label: Try the TON prototype
     poster: screen-home.webp
     frame: phone
+  - type: gallery
+    heading: The case study
+    images:
+      - image: deck-survey.webp
+        alt: Survey results from 12 current and recent music students
+        caption: Survey
+      - image: deck-competitors.webp
+        alt: Comparison of Skedda, Robin and TeamUp
+        caption: Competitors
+      - image: deck-personas.webp
+        alt: Two personas, Ana, a singing student, and Andrei, an instrument student
+        caption: Personas
+      - image: deck-journey.webp
+        alt: The user journey of booking a practice room
+        caption: User journey
+      - image: deck-prototype.webp
+        alt: The prototype screens
+        caption: Prototype
+      - image: deck-accessibility.webp
+        alt: Accessibility checks on colour, contrast and touch targets
+        caption: Accessibility
+      - image: deck-styleguide.webp
+        alt: "The style guide: Plus Jakarta Sans and the colour palette"
+        caption: Style guide
+      - image: deck-testing.webp
+        alt: "Testing: about two minutes to book a study room"
+        caption: Testing

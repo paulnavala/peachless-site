@@ -35,3 +35,10 @@ describe('navCurrent', () => {
     expect(navCurrent('#main', '/')).toBeUndefined();
   });
 });
+
+describe('pages that belong to another section', () => {
+  it('lights up Work on Photography, which is one of the kinds of work', () => {
+    expect(navCurrent('/projects/', '/photography/')).toBe('true');
+    expect(navCurrent('/about/', '/photography/')).toBeUndefined();
+  });
+});

@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
-import { sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
+import { DISCIPLINES, sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
 import { hasPrototype, workView } from '../../src/lib/project-order';
-import { disciplines, hiddenProjects, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
+import { disciplines, hiddenProjects, plain, publishedPhotos, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
 
 const header = sectionOf('work', 'work-header')!;
 const logos = sectionOf('work', 'work-logos');
@@ -13,7 +13,7 @@ const { large, compact } = workView(projects);
 test.describe('Work index', () => {
   test('lists every published project, in order, large cards before small tiles', async ({ page }) => {
     await page.goto('/projects/');
-    await expect(page.locator('h1')).toHaveText(header.heading);
+    await expect(page.locator('h1')).toHaveText(plain(header.heading));
     const cards = page.getByTestId('work-card');
     await expect(cards).toHaveCount(projects.length);
     for (const [i, p] of [...large, ...compact].entries()) {
@@ -26,10 +26,12 @@ test.describe('Work index', () => {
   test('filter chips are links, with the current view marked', async ({ page }) => {
     await page.goto('/projects/');
     const chips = page.locator('.filter-chips__row--kinds a');
-    await expect(chips).toHaveCount(3);
+    // All, then every kind that has work, in the site's order, then Photography.
+    const kinds = DISCIPLINES.filter((d) => projects.some((p) => p.data.disciplines.includes(d)));
+    const hrefs = ['/projects/', ...kinds.map((d) => `/projects/${d}/`), ...(publishedPhotos().length ? ['/photography/'] : [])];
+    await expect(chips).toHaveCount(hrefs.length);
     await expect(chips.first()).toHaveAttribute('aria-current', 'page');
-    await expect(chips.nth(1)).toHaveAttribute('href', '/projects/uiux/');
-    await expect(chips.nth(2)).toHaveAttribute('href', '/projects/graphic-design/');
+    for (const [i, href] of hrefs.entries()) await expect(chips.nth(i)).toHaveAttribute('href', href);
     // One pill, in the current chip: it slides between the filtered pages.
     await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(1);
     await expect(page.locator('.filter-chips a[aria-current="page"] .chip__indicator')).toHaveCount(1);
@@ -79,7 +81,7 @@ test.describe('Work index', () => {
   test('small tiles sit in their own section, and each still opens its project', async ({ page }) => {
     await page.goto('/projects/');
     test.skip(compact.length === 0 || !logos, 'no small tiles in the content');
-    await expect(page.locator(`#${logos!.id}-title`)).toHaveText(logos!.heading);
+    await expect(page.locator(`#${logos!.id}-title`)).toHaveText(plain(logos!.heading));
     const tiles = page.locator('.work-tiles').getByTestId('work-card');
     await expect(tiles).toHaveCount(compact.length);
     for (const [i, p] of compact.entries()) {
@@ -92,11 +94,12 @@ test.describe('Work index', () => {
     }
   });
 
-  test('photography is its own section, not a filter of these projects', async ({ page }) => {
+  test('photography is one of the kinds of work: its chip opens the gallery, where the menu marks Work', async ({ page }) => {
+    test.skip(publishedPhotos().length === 0, 'no photographs');
     await page.goto('/projects/');
-    await expect(page.locator('.filter-chips a[href="/photography/"]')).toHaveCount(0);
+    await expect(page.locator('.filter-chips a[href="/photography/"]')).toHaveCount(1);
     await page.goto('/photography/');
-    await expect(page.locator('.filter-chips')).toHaveCount(0);
+    await expect(page.locator('.site-header a[href="/projects/"]')).toHaveAttribute('aria-current', 'true');
   });
 
   test('the Made with line lists every tool in use, in order, with its count', async ({ page }) => {
