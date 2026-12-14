@@ -1,0 +1,21 @@
+title: 10-Second Kitchen
+summary: The logo for 10-Second Kitchen, a stopwatch dial around the number 10.
+disciplines:
+  - graphic-design
+year: 2026
+tools:
+  - illustrator
+cover:
+  image: logo.webp
+  alt: "The 10-Second Kitchen logo: a stopwatch dial around the number 10"
+  panel: paper
+  fit: contain
+accent: "#B5442E"
+featured: false
+compact: true
+hidden: false
+order: 16
+blocks:
+  - type: text
+    heading: The idea
+    body: The profile mark for my recipe channel. The dial is the ten seconds of each recipe, in tomato red and espresso brown on cream, and it stays readable at the size of a profile picture.

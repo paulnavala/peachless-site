@@ -21,7 +21,3 @@ blocks:
         alt: LoGo logo in its original colours
         label: Original colours
         panel: paper
-      - image: logo-peach.png
-        alt: LoGo logo redrawn in the peachless. palette
-        label: In the peachless. palette
-        panel: linen

@@ -1,7 +1,7 @@
 ---
 import type { Project } from '../../lib/content';
 import { disciplineList } from '../../lib/content-schema';
-import { hasPrototype } from '../../lib/project-order';
+import { hasOwnPage, hasPrototype } from '../../lib/project-order';
 import { projectTheme } from '../../lib/project-theme';
 import { shownCover } from '../../lib/cover';
 import Media from '../ui/Media.astro';
@@ -19,19 +19,21 @@ interface Props {
 const { project, headingLevel = 2, sizes = '(min-width: 64em) 38rem, (min-width: 36em) 50vw, 100vw', priority = false, tile = false } = Astro.props;
 const { title, summary, disciplines, year, accent } = project.data;
 const cover = shownCover(project.data.cover, title);
+// A logo tile has no page: the logo and its name are all there is, with nothing to open.
+const linked = hasOwnPage(project);
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
-<article class:list={['project-card card', { 'project-card--tile': tile }]} data-testid="work-card" style={projectTheme(accent)}>
+<article class:list={['project-card card', { 'project-card--tile': tile, 'project-card--static': !linked }]} data-testid="work-card" style={projectTheme(accent)}>
   <div
     class="card__media project-card__media work-media"
     data-panel={cover.panel}
     data-fit={cover.fit}
     data-scroll={!tile && cover.fit === 'cover' ? 'parallax' : undefined}
-    data-cursor="View"
-    style={{ '--vt': `work-${project.id}` }}
+    data-cursor={linked ? 'View' : undefined}
+    style={linked ? { '--vt': `work-${project.id}` } : undefined}
   >
     <div class="project-card__drift" data-scroll={!tile && cover.fit === 'contain' ? 'drift' : undefined}>
-      <Media image={cover.image} alt="" sizes={sizes} fit={cover.fit} priority={priority} />
+      <Media image={cover.image} alt={linked ? '' : cover.alt} sizes={sizes} fit={cover.fit} priority={priority} />
     </div>
   </div>
   <div class="project-card__body">
@@ -44,17 +46,19 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
         </p>
       )
     }
-    <Heading class="project-card__title work-title" style={{ '--vt-title': `work-title-${project.id}` }}>
-      <a class="card__link" href={`/projects/${project.id}/`}>{title}</a>
+    <Heading class="project-card__title work-title" style={linked ? { '--vt-title': `work-title-${project.id}` } : undefined}>
+      {linked ? <a class="card__link" href={`/projects/${project.id}/`}>{title}</a> : title}
     </Heading>
     {
       !tile && (
         <>
           <p class="project-card__summary">{summary}</p>
-          <span class="project-card__cta" aria-hidden="true">
-            View case study
-            <Icon name="arrow-right" />
-          </span>
+          {linked && (
+            <span class="project-card__cta" aria-hidden="true">
+              View case study
+              <Icon name="arrow-right" />
+            </span>
+          )}
         </>
       )
     }
@@ -170,7 +174,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .project-card:is(:hover, :focus-within) .project-card__media :global(.media) {
+    .project-card:not(.project-card--static):is(:hover, :focus-within) .project-card__media :global(.media) {
       scale: var(--hover-scale);
     }
 

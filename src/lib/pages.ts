@@ -32,7 +32,7 @@ import {
   type Tool,
 } from './content-schema';
 import { checkPage } from './page-rules';
-import { reelPicks, toolCounts, workView } from './project-order';
+import { hasOwnPage, reelPicks, toolCounts, workView } from './project-order';
 import { projectTheme } from './project-theme';
 import { SAMPLES } from './section-samples';
 import { personLd, websiteLd, type JsonLdNode } from './structured-data';
@@ -436,7 +436,7 @@ async function planSections(doc: PageDoc, sections: Section[], options: WorkView
     switch (section.type) {
       case 'hero':
         return {
-          reel: section.reel ? await reelTiles(projects, deck, photos, strip) : [],
+          reel: section.reel ? await reelTiles(projects.filter(hasOwnPage), deck, photos, strip) : [],
           slices: await heroSlices(sections, site.nav, photos),
         };
       case 'grid':

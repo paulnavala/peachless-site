@@ -30,10 +30,6 @@ blocks:
         alt: Melody Memoirs logo in its original colours
         label: Original colours
         panel: accent
-      - image: logo-peach.png
-        alt: Melody Memoirs logo redrawn in the peachless. palette
-        label: In the peachless. palette
-        panel: linen
   - type: text
     heading: The prototype
     body: |-

@@ -50,6 +50,13 @@ export function workView<T extends { data: { compact?: boolean } }>(list: T[]) {
   return large.length > 0 && compact.length > 1 ? { large, compact } : { large: list, compact: [] as T[] };
 }
 
+/**
+ * Does the project have a page of its own? A logo shown as a small tile
+ * (`compact`) is the tile and its name, nothing more: it has no page, so
+ * nothing links to it.
+ */
+export const hasOwnPage = (project: { data: { compact?: boolean } }) => !project.data.compact;
+
 /** Does the project's story hold a prototype visitors can try? */
 export const hasPrototype = (project: { data: { blocks: readonly { type: string }[] } }) =>
   project.data.blocks.some((block) => block.type === 'prototype');

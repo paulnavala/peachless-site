@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import { hiddenProjects, publishedProjects, toolRoutes } from './content';
+import { hiddenProjects, publishedProjects, storyProjects, tileOnlyProjects, toolRoutes } from './content';
 import { REDIRECTS } from '../../redirects.config.mjs';
 
 test('the sitemap lists every published page and nothing else', async ({ request }) => {
@@ -10,7 +10,8 @@ test('the sitemap lists every published page and nothing else', async ({ request
     expect(urls.has(path), path).toBe(true);
   }
   for (const path of toolRoutes()) expect(urls.has(path), path).toBe(true);
-  for (const p of publishedProjects()) expect(urls.has(`/projects/${p.id}/`), p.id).toBe(true);
+  for (const p of storyProjects()) expect(urls.has(`/projects/${p.id}/`), p.id).toBe(true);
+  for (const p of tileOnlyProjects()) expect(urls.has(`/projects/${p.id}/`), p.id).toBe(false);
   for (const p of hiddenProjects()) expect(urls.has(`/projects/${p.id}/`), p.id).toBe(false);
   expect(urls.has('/projects/logo-design/')).toBe(false);
   for (const from of Object.keys(REDIRECTS)) expect(urls.has(`${from}/`), from).toBe(false);

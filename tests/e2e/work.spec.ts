@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures';
 import { DISCIPLINES, sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
-import { hasPrototype, workView } from '../../src/lib/project-order';
+import { hasOwnPage, hasPrototype, workView } from '../../src/lib/project-order';
+import type { Page } from '@playwright/test';
 import { disciplines, hiddenProjects, plain, publishedPhotos, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
 
 const header = sectionOf('work', 'work-header')!;
@@ -9,6 +10,15 @@ const copy = disciplines();
 const projects = publishedProjects();
 const byDiscipline = (d: string) => projects.filter((p) => p.data.disciplines.includes(d));
 const { large, compact } = workView(projects);
+/** A project's card: by its link, or for a logo tile (no page), by its name. */
+const cardOf = (page: Page, p: (typeof projects)[number]) =>
+  hasOwnPage(p)
+    ? page.locator(`a.card__link[href="/projects/${p.id}/"]`)
+    : page
+        .getByTestId('work-card')
+        .filter({ hasNot: page.locator('a.card__link') })
+        .filter({ has: page.locator('.project-card__title', { hasText: p.data.title }) })
+        .locator('.project-card__title');
 
 test.describe('Work index', () => {
   test('lists every published project, in order, large cards before small tiles', async ({ page }) => {
@@ -17,9 +27,11 @@ test.describe('Work index', () => {
     const cards = page.getByTestId('work-card');
     await expect(cards).toHaveCount(projects.length);
     for (const [i, p] of [...large, ...compact].entries()) {
+      await expect(cards.nth(i).locator('.project-card__title')).toHaveText(p.data.title);
+      // A logo tile has no page, so nothing to open.
       const link = cards.nth(i).locator('a.card__link');
-      await expect(link).toHaveText(p.data.title);
-      await expect(link).toHaveAttribute('href', `/projects/${p.id}/`);
+      if (hasOwnPage(p)) await expect(link).toHaveAttribute('href', `/projects/${p.id}/`);
+      else await expect(link).toHaveCount(0);
     }
   });
 
@@ -65,7 +77,7 @@ test.describe('Work index', () => {
       const expected = byDiscipline(discipline);
       await expect(page.getByTestId('work-card')).toHaveCount(expected.length);
       await expect(page.locator('.filter-chips a[aria-current="page"]')).toHaveAttribute('href', path);
-      for (const p of expected) await expect(page.locator(`a.card__link[href="/projects/${p.id}/"]`)).toBeVisible();
+      for (const p of expected) await expect(cardOf(page, p)).toBeVisible();
     });
   }
 
@@ -74,11 +86,11 @@ test.describe('Work index', () => {
     const only = byDiscipline('graphic-design').filter((p) => p.data.disciplines.length === 1);
     const shared = byDiscipline('graphic-design').filter((p) => p.data.disciplines.length > 1);
     const view = workView([...only, ...shared]);
-    const links = await page.locator('a.card__link').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
-    expect(links).toEqual([...view.large, ...view.compact].map((p) => `/projects/${p.id}/`));
+    const titles = await page.locator('.project-card__title').allTextContents();
+    expect(titles.map((s) => s.trim())).toEqual([...view.large, ...view.compact].map((p) => p.data.title));
   });
 
-  test('small tiles sit in their own section, and each still opens its project', async ({ page }) => {
+  test('small tiles sit in their own section: the logo and its name, with nothing to open', async ({ page }) => {
     await page.goto('/projects/');
     test.skip(compact.length === 0 || !logos, 'no small tiles in the content');
     await expect(page.locator(`#${logos!.id}-title`)).toHaveText(plain(logos!.heading));
@@ -86,11 +98,10 @@ test.describe('Work index', () => {
     await expect(tiles).toHaveCount(compact.length);
     for (const [i, p] of compact.entries()) {
       const tile = tiles.nth(i);
-      await expect(tile.locator('h3 a.card__link')).toHaveAttribute('href', `/projects/${p.id}/`);
+      await expect(tile.locator('h3')).toHaveText(p.data.title);
+      await expect(tile.locator('a')).toHaveCount(0);
+      await expect(tile.locator('img')).toHaveAttribute('alt', /\S/);
       await expect(tile.locator('.project-card__summary')).toHaveCount(0);
-      // The morph into the project page.
-      await expect(tile.locator('.work-media')).toHaveAttribute('style', new RegExp(`--vt:\\s*work-${p.id}`));
-      await expect(tile.locator('.work-title')).toHaveAttribute('style', new RegExp(`--vt-title:\\s*work-title-${p.id}`));
     }
   });
 
@@ -127,7 +138,7 @@ test.describe('Work index', () => {
       const expected = projects.filter((p) => p.data.tools?.includes(tool));
       expect(expected).toHaveLength(count);
       await expect(page.getByTestId('work-card')).toHaveCount(count);
-      for (const p of expected) await expect(page.locator(`a.card__link[href="/projects/${p.id}/"]`)).toBeVisible();
+      for (const p of expected) await expect(cardOf(page, p)).toBeVisible();
       // A tool page is reached from About and the project credits; no kind is current on it.
       await expect(page.locator('.filter-chips a[aria-current]')).toHaveCount(0);
       await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(0);
@@ -143,7 +154,7 @@ test.describe('Work index', () => {
   });
 
   test('a case study links each of its tools to that tool\'s page', async ({ page }) => {
-    for (const p of projects.filter((x) => x.data.tools?.length)) {
+    for (const p of projects.filter((x) => x.data.tools?.length && hasOwnPage(x))) {
       await page.goto(`/projects/${p.id}/`);
       const tools = sortTools((p.data.tools ?? []) as Tool[]);
       for (const tool of tools) {

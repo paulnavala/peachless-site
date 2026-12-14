@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { TOOLS } from '../../src/lib/content-schema';
-import { nextProject, published, toolCounts } from '../../src/lib/project-order';
+import { hasOwnPage, nextProject, published, toolCounts } from '../../src/lib/project-order';
 import { figmaEmbed } from '../../src/lib/figma';
 
 /**
@@ -83,7 +83,7 @@ const entries = <T>(collection: string) =>
 export const allProjects = () => entries<ProjectData>('projects');
 export const publishedProjects = () => published(allProjects());
 export const hiddenProjects = () => allProjects().filter((p) => p.data.hidden);
-export const nextOf = (id: string) => nextProject(publishedProjects(), id);
+export const nextOf = (id: string) => nextProject(storyProjects(), id);
 export const publishedPhotos = () => published(entries<PhotoData>('photos'));
 
 /** Tools in use and how many projects use each, in the site's order. */
@@ -105,7 +105,7 @@ export const allRoutes = () => [
   '/projects/graphic-design/',
   '/projects/uiux/',
   ...toolRoutes(),
-  ...publishedProjects().map((p) => `/projects/${p.id}/`),
+  ...storyProjects().map((p) => `/projects/${p.id}/`),
   '/photography/',
   '/about/',
   '/contact/',
@@ -128,3 +128,10 @@ export function linkedPrototype() {
     p.data.blocks.some((b) => b.type === 'prototype' && !figmaEmbed(String((b as { url?: string }).url ?? '')))
   );
 }
+
+/** Published projects with a page of their own: every one but the logos shown as small tiles. */
+export const storyProjects = () => publishedProjects().filter(hasOwnPage);
+
+/** Published logos shown as small tiles: the logo and its name, with no page. */
+export const tileOnlyProjects = () => publishedProjects().filter((p) => !hasOwnPage(p));
+

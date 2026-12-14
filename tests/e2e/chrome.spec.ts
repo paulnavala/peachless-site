@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import { publishedProjects, site, toolRoutes } from './content';
+import { publishedProjects, site, storyProjects, toolRoutes } from './content';
 
 const settings = site();
 
@@ -107,7 +107,7 @@ test.describe('site chrome', () => {
       '/projects/graphic-design/',
       '/projects/logo-design/',
       ...toolRoutes(),
-      ...publishedProjects().map((p) => `/projects/${p.id}/`),
+      ...storyProjects().map((p) => `/projects/${p.id}/`),
     ]) {
       await page.goto(path);
       await expect(page.locator('h1'), path).toHaveCount(1);

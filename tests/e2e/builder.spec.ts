@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { publishedProjects } from './content';
+import { publishedProjects, storyProjects } from './content';
 import { expect, test } from './fixtures';
 
 /**
@@ -376,7 +376,7 @@ test.describe('pages', () => {
 });
 
 test.describe('case studies', () => {
-  const projects = publishedProjects();
+  const projects = storyProjects();
   const withText = projects.find((p) => p.data.blocks.filter((b) => b.type === 'text').length >= 2)!;
 
   const blockTypes = () => withText.data.blocks.map((b) => b.type);

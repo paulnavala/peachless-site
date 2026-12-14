@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import { disciplines, plain, publishedPhotos, publishedProjects, sectionOf, sectionsOf } from './content';
+import { disciplines, plain, publishedPhotos, publishedProjects, sectionOf, sectionsOf, storyProjects } from './content';
 import { featured, hasPrototype, reelPicks } from '../../src/lib/project-order';
 import { DISCIPLINE_COPY_KEYS, DISCIPLINES } from '../../src/lib/content-schema';
 
@@ -67,7 +67,7 @@ test.describe('home page', () => {
   test('shows the selected stories', async ({ page }) => {
     test.skip(!deck, 'not on the page');
     await page.goto('/');
-    const expected = featured(publishedProjects());
+    const expected = featured(storyProjects());
     const cards = page.locator('.selected-work').getByTestId('work-card');
     await expect(cards).toHaveCount(expected.length);
     for (const [i, p] of expected.entries()) {
@@ -96,7 +96,7 @@ test.describe('home page', () => {
 
   test('the hero reel previews work the page doesn’t show yet, out of the way of assistive tech', async ({ page }) => {
     await page.goto('/');
-    const projects = publishedProjects();
+    const projects = storyProjects();
     const photos = publishedPhotos();
     const picks = reelPicks(projects, deck ? featured(projects) : [], photos, strip ? featured(photos, 5).slice(0, 5) : []);
     test.skip(picks.length < 3 || hero.reel === false, 'no reel');

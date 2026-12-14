@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { publishedPhotos, publishedProjects, toolRoutes } from './content';
+import { publishedPhotos, publishedProjects, storyProjects, toolRoutes } from './content';
 import { waitForIsland } from './utils';
 
 /**
@@ -10,7 +10,7 @@ import { waitForIsland } from './utils';
  */
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-const projects = publishedProjects();
+const projects = storyProjects();
 const withBlock = (type: string, frames?: string[]) =>
   projects.filter((p) => p.data.blocks.some((b) => b.type === type && (!frames || frames.includes(b.frame ?? 'none'))));
 

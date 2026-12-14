@@ -227,7 +227,7 @@ collections:
         widget: boolean
         default: false
         required: false
-        hint: For a single logo. It moves to the small tiles below the case studies on the Work page, and keeps its own page.
+        hint: For a single logo. It shows as a small tile (the logo and its name) below the case studies on the Work page, with no page of its own.
       - name: hidden
         label: Hide from site
         widget: boolean

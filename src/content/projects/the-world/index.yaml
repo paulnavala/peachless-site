@@ -27,7 +27,3 @@ blocks:
         alt: The World of Biologi logo in its original colours
         label: Original colours
         panel: accent
-      - image: logo-peach.png
-        alt: The World of Biologi logo redrawn in the peachless. palette
-        label: In the peachless. palette
-        panel: linen

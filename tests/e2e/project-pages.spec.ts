@@ -1,9 +1,9 @@
 import { test, expect } from './fixtures';
-import { hiddenProjects, nextOf, publishedProjects } from './content';
+import { hiddenProjects, nextOf, publishedProjects, storyProjects, tileOnlyProjects } from './content';
 import { storyChapters, TOC_MIN_CHAPTERS } from '../../src/lib/chapters';
 
 test.describe('project pages', () => {
-  for (const project of publishedProjects()) {
+  for (const project of storyProjects()) {
     test(`/projects/${project.id}/ tells its story and leads on`, async ({ page }) => {
       const response = await page.goto(`/projects/${project.id}/`);
       expect(response?.status()).toBe(200);
@@ -58,7 +58,7 @@ test.describe('project pages', () => {
 
   const phoneGallery = publishedProjects().find((p) => p.data.blocks.some((b) => b.type === 'gallery' && b.frame === 'phone'));
   test('a case study opens with its challenge and outcome, when it has them', async ({ page }) => {
-    for (const { id, data } of publishedProjects()) {
+    for (const { id, data } of storyProjects()) {
       await page.goto(`/projects/${id}/`);
       const brief = page.locator('.project-brief');
       await expect(brief, id).toHaveCount(data.challenge || data.outcome ? 1 : 0);
@@ -89,6 +89,13 @@ test.describe('project pages', () => {
     const marker = await page.locator('.text-block__body ul').first().evaluate((ul) => getComputedStyle(ul).listStyleType);
     expect(marker).toBe('"– "');
   });
+
+  for (const project of tileOnlyProjects()) {
+    test(`the logo tile ${project.id} has no page of its own`, async ({ page }) => {
+      await page.goto(`/projects/${project.id}/`);
+      await expect(page.locator('article.project')).toHaveCount(0);
+    });
+  }
 
   for (const project of hiddenProjects()) {
     test(`hidden /projects/${project.id}/ has no page`, async ({ page }) => {
