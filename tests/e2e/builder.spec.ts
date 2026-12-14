@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { publishedProjects } from './content';
+import { publishedProjects, storyProjects } from './content';
 import { expect, test } from './fixtures';
 
 /**
@@ -113,12 +113,12 @@ test.describe('the canvas', () => {
   test('a hostile script in content can’t run or reach the parent', async ({ page }) => {
     await openBuilder(page);
     await page.getByRole('tab', { name: 'Layers' }).click();
-    await page.locator('.layer__name').nth(1).click();
+    await page.locator('.layer__name', { hasText: 'What I do' }).click();
     const payload = '<img src=x onerror="parent.document.title=\'pwned\'">';
-    await page.getByLabel('Note beside it').fill(payload);
+    await page.getByLabel('Heading', { exact: true }).fill(payload);
     await page.waitForTimeout(400);
     expect(await page.title()).not.toBe('pwned');
-    expect(await inFrame(page, (doc) => doc.querySelector('.manifesto__lead img') !== null)).toBe(true);
+    expect(await inFrame(page, (doc) => doc.querySelector('[data-section-type="disciplines"] [data-field="heading"] img') !== null)).toBe(true);
   });
 });
 
@@ -126,10 +126,10 @@ test.describe('sections', () => {
   test('selecting one shows crop marks, its form and its toolbar', async ({ page }) => {
     await openBuilder(page);
     await page.getByRole('tab', { name: 'Layers' }).click();
-    await page.locator('.layer__name').nth(1).click();
+    await page.locator('.layer__name', { hasText: 'What I do' }).click();
     await expect(page.locator('.selected .crop')).toHaveCount(4);
-    await expect(page.locator('.panel-title')).toHaveText('Big statement');
-    await expect(page.getByRole('toolbar', { name: 'Big statement section' })).toBeVisible();
+    await expect(page.locator('.panel-title')).toHaveText('What I do');
+    await expect(page.getByRole('toolbar', { name: 'What I do section' })).toBeVisible();
   });
 
   test('says which sections update after publishing', async ({ page }) => {
@@ -137,22 +137,25 @@ test.describe('sections', () => {
     await page.getByRole('tab', { name: 'Layers' }).click();
     await page.locator('.layer__name', { hasText: 'Selected work' }).click();
     await expect(page.getByText('Updates after publishing')).toBeVisible();
-    await page.locator('.layer__name', { hasText: 'Big statement' }).click();
+    await page.locator('.layer__name', { hasText: 'About teaser' }).click();
     await expect(page.getByText('Updates after publishing')).toHaveCount(0);
   });
 
   test('editing a field updates the page as you type', async ({ page }) => {
     await openBuilder(page);
     await page.getByRole('tab', { name: 'Layers' }).click();
-    await page.locator('.layer__name').nth(1).click();
-    await page.getByLabel('Statement', { exact: true }).fill('A new statement of intent.');
-    await expect.poll(() => inFrame(page, (doc) => doc.querySelector('.manifesto__title')?.textContent)).toBe('A new statement of intent.');
+    await page.locator('.layer__name', { hasText: 'What I do' }).click();
+    await page.getByLabel('Heading', { exact: true }).fill('A new *heading* of intent.');
+    // Words between stars come out in italics, as they will once built.
+    await expect
+      .poll(() => inFrame(page, (doc) => doc.querySelector('[data-section-type="disciplines"] [data-field="heading"]')?.innerHTML))
+      .toBe('A new <em>heading</em> of intent.');
   });
 
   test('a field left empty leaves the page, and comes back when filled', async ({ page }) => {
     await openBuilder(page);
     await page.getByRole('tab', { name: 'Layers' }).click();
-    await page.locator('.layer__name').nth(2).click();
+    await page.locator('.layer__name', { hasText: 'Selected work' }).click();
     await page.getByLabel('Introduction').fill('');
     await expect.poll(() => inFrame(page, (doc) => doc.querySelectorAll('[data-section-type="deck"] [data-field="intro"]').length)).toBe(0);
     await page.getByLabel('Introduction').fill('Back again');
@@ -164,8 +167,9 @@ test.describe('sections', () => {
     await page.getByRole('tab', { name: 'Layers' }).click();
     const order = () => inFrame(page, (doc) => [...doc.querySelectorAll('main > [data-section]')].map((el) => el.getAttribute('data-section-type')));
     const before = await order();
-    await page.getByRole('button', { name: 'Move What I do up' }).click();
-    await expect.poll(order).toEqual([before[0], before[1], before[3], before[2], ...before.slice(4)]);
+    await page.getByRole('button', { name: 'Move Photo strip up' }).click();
+    const i = before.indexOf('photo-strip');
+    await expect.poll(order).toEqual([...before.slice(0, i - 1), before[i], before[i - 1], ...before.slice(i + 1)]);
   });
 
   test('hiding a section takes it off the page, and undo brings it back', async ({ page }) => {
@@ -193,7 +197,8 @@ test.describe('sections', () => {
   test('the Checks panel names a broken page rule and goes to it', async ({ page }) => {
     await openBuilder(page);
     await page.getByRole('tab', { name: 'Layers' }).click();
-    await page.getByRole('button', { name: 'Move About teaser up' }).click();
+    // Photo strip last: the page would end without saying where to go next.
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Move Photo strip down' }).click();
     await page.getByRole('tab', { name: /Checks/ }).click();
     await page.getByRole('button', { name: /Pages end by sending people somewhere/ }).click();
     await expect(page.locator('.panel-title')).toHaveText('Photo strip');
@@ -371,7 +376,7 @@ test.describe('pages', () => {
 });
 
 test.describe('case studies', () => {
-  const projects = publishedProjects();
+  const projects = storyProjects();
   const withText = projects.find((p) => p.data.blocks.filter((b) => b.type === 'text').length >= 2)!;
 
   const blockTypes = () => withText.data.blocks.map((b) => b.type);

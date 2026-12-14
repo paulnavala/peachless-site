@@ -1,6 +1,5 @@
 ---
 import { getEntry } from 'astro:content';
-import PeachMark from '../ui/PeachMark.astro';
 import Wordmark from '../ui/Wordmark.astro';
 import Icon from '../ui/Icon.astro';
 
@@ -10,10 +9,12 @@ interface Props {
 }
 const { showCta = true } = Astro.props;
 const site = await getEntry('site', 'site');
-const { nav, emails, tagline, socials, cta, siteName } = site!.data;
+const { nav, emails, socials, cta, siteName } = site!.data;
 const year = new Date().getFullYear();
+// The brand's own address, the one labelled for contact.
+const email = emails.find((e) => /contact/i.test(e.label)) ?? emails.at(-1);
 ---
-<footer class="site-footer sheet" data-surface="inverse">
+<footer class="site-footer" data-surface="inverse">
   {showCta && cta && (
     <section class="site-footer__cta container" aria-labelledby="footer-cta-title">
       {cta.eyebrow && <p class="eyebrow">{cta.eyebrow}</p>}
@@ -31,74 +32,37 @@ const year = new Date().getFullYear();
     </section>
   )}
 
-  <div class="site-footer__main container" data-columns={socials.length > 0 ? 3 : 2}>
-    <div class="site-footer__brand">
-      <a class="site-footer__wordmark" href="/">
-        <PeachMark class="site-footer__mark" />
-        <Wordmark name={siteName} />
-      </a>
-      <p class="site-footer__tagline">{tagline}</p>
-    </div>
-
-    <nav class="site-footer__col" aria-labelledby="footer-explore">
-      <h2 id="footer-explore" class="site-footer__heading">Explore</h2>
-      <ul role="list">
+  {/* One line, as short as the brand: the name, the pages, where to write, and the way back up. */}
+  <div class="site-footer__main container">
+    <a class="site-footer__wordmark" href="/"><Wordmark name={siteName} /></a>
+    <nav aria-label="Footer">
+      <ul class="site-footer__nav" role="list">
         {nav.map((item) => (
-          <li><a class="link-quiet" href={item.href}>{item.label}</a></li>
+          <li><a class="link-quiet" href={item.href}>{item.cta ? 'Contact' : item.label}</a></li>
+        ))}
+        {socials.map((s) => (
+          <li><a class="link-quiet" href={s.url} rel="me noopener" target="_blank">{s.label}</a></li>
         ))}
       </ul>
     </nav>
-
-    <div class="site-footer__col">
-      <h2 class="site-footer__heading">Say hello</h2>
-      <ul role="list">
-        {emails.map((e) => (
-          <li>
-            <a class="link-quiet site-footer__email" href={`mailto:${e.address}`}>
-              <span class="site-footer__email-label">{e.label}</span>
-              {e.address}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-
-    {socials.length > 0 && (
-      <div class="site-footer__col">
-        <h2 class="site-footer__heading">Elsewhere</h2>
-        <ul role="list">
-          {socials.map((s) => (
-            <li><a class="link-quiet" href={s.url} rel="me noopener" target="_blank">{s.label}</a></li>
-          ))}
-        </ul>
-      </div>
-    )}
-  </div>
-
-  <div class="site-footer__legal container">
-    <p>© {year} {siteName} All rights reserved.</p>
-    <p class="site-footer__colophon">
-      <span class="site-footer__swatches" aria-hidden="true"></span>
-      Set in Cormorant Garamond and Inter.
+    {email && <a class="link-quiet site-footer__email" href={`mailto:${email.address}`}>{email.address}</a>}
+    <p class="site-footer__legal">
+      © {year} · <a class="site-footer__top" href="#top">Back to top</a>
     </p>
-    <a class="link-quiet site-footer__top" href="#top">
-      Back to top
-      <Icon name="arrow-up" />
-    </a>
   </div>
 </footer>
 
 <style>
   .site-footer {
     container-type: inline-size;
-    padding-block: var(--space-xl-3xl) var(--space-l);
+    padding-block: var(--space-m);
   }
 
   .site-footer__cta {
     display: grid;
     gap: var(--space-m);
-    padding-block-end: var(--space-xl-3xl);
-    margin-block-end: var(--space-xl);
+    padding-block: var(--space-xl-3xl);
+    margin-block-end: var(--space-m);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -157,144 +121,39 @@ const year = new Date().getFullYear();
   }
 
   .site-footer__main {
-    display: grid;
-    gap: var(--space-l) var(--space-xl);
-    grid-template-columns: 1fr;
-  }
-
-  @container (min-width: 40rem) {
-    .site-footer__main {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .site-footer__brand {
-      grid-column: 1 / -1;
-    }
-  }
-
-  /* Three link columns share the row under the brand, as wide as they need. */
-  @container (40rem <= width < 64rem) {
-    .site-footer__main[data-columns='3'] {
-      grid-template-columns: repeat(3, auto);
-      justify-content: space-between;
-    }
-  }
-
-  /* The brand takes the free space; the link columns are as wide as their
-     longest line (an email address never breaks) and end on the right edge. */
-  @container (min-width: 64rem) {
-    .site-footer__main {
-      grid-template-columns: minmax(0, 1fr);
-      grid-auto-flow: column;
-      grid-auto-columns: max-content;
-      column-gap: var(--space-3xl);
-    }
-
-    .site-footer__brand {
-      grid-column: auto;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    font-size: var(--text-small);
+    color: var(--clay-light);
   }
 
   .site-footer__wordmark {
     display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
     color: var(--color-heading);
-    font-size: var(--step-3);
+    font-size: var(--step-2);
     text-decoration: none;
   }
 
-  .site-footer__wordmark :global(.peach-mark) {
-    width: 1.8rem;
+  .site-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-m);
+    margin: 0;
   }
 
-  .site-footer__tagline {
-    margin-top: var(--space-xs);
-    max-width: 30ch;
-    color: var(--color-text-muted);
+  .site-footer__main a:not(.site-footer__wordmark) {
+    color: inherit;
   }
 
-  .site-footer__heading {
-    margin-bottom: var(--space-xs);
-    font-family: var(--font-body);
-    font-size: var(--text-small);
-    font-weight: var(--weight-medium);
-    line-height: var(--leading-ui);
-    letter-spacing: 0;
-    color: var(--color-text-muted);
-  }
-
-  .site-footer__col ul {
-    display: grid;
-    gap: var(--space-2xs);
-  }
-
-  .site-footer__col a {
-    display: inline-block;
-  }
-
-  /* The label sits above its address (more specific than the rule above). */
-  .site-footer__col .site-footer__email {
-    display: inline-grid;
-  }
-
-  .site-footer__email-label {
-    font-size: var(--text-micro);
-    color: var(--color-text-muted);
-    text-transform: capitalize;
-  }
-
-  /* One line where all three fit, otherwise one per line: "Back to top" never
-     wraps onto a line of its own. */
   .site-footer__legal {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs) var(--space-m);
-    margin-top: var(--space-xl);
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--color-border);
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-  }
-
-  @container (min-width: 52rem) {
-    .site-footer__legal {
-      grid-template-columns: repeat(3, auto);
-      justify-content: space-between;
-      align-items: center;
-    }
-  }
-
-  .site-footer__colophon {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75em;
-  }
-
-  /* The brand's peach tones as a little paint strip, deepest to lightest. */
-  .site-footer__swatches {
-    inline-size: 3rem;
-    block-size: 0.5rem;
-    border-radius: var(--radius-pill);
-    background: linear-gradient(
-      to right,
-      var(--clay) 0 20%,
-      var(--mark-peach) 0 40%,
-      var(--mark-blush) 0 60%,
-      var(--mark-cream) 0 80%,
-      var(--linen) 0
-    );
-    box-shadow: inset 0 0 0 1px var(--color-border);
+    margin: 0;
   }
 
   .site-footer__top {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-  }
-
-  .site-footer__top :global(svg) {
-    width: 1em;
-    height: 1em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 </style>

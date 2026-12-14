@@ -1,12 +1,14 @@
 ---
-import Media from '../ui/Media.astro';
-import ArrowLink from '../ui/ArrowLink.astro';
+// "The one behind the peach.": the peach in its orb, a line about who makes
+// everything here, and the way to the About page. The brand leads, so no portrait.
+import PeachMark from '../ui/PeachMark.astro';
+import Icon from '../ui/Icon.astro';
+import { renderInline } from '../../lib/markdown';
 import type { SectionProps } from '../../lib/pages';
 
 type Props = SectionProps<'about-teaser'>;
-const { section, data, last = false, aboveFold = false, class: className, ...rest } = Astro.props;
-const { id, heading, body, linkLabel } = section;
-const { portrait, portraitAlt } = data;
+const { section, data: _data, last = false, aboveFold = false, class: className, ...rest } = Astro.props;
+const { id, eyebrow, heading, body, linkLabel } = section;
 const titleId = `${id}-title`;
 ---
 <section
@@ -15,65 +17,66 @@ const titleId = `${id}-title`;
   data-next-step={last ? '' : undefined}
   {...rest}
 >
-  <div class="container about-teaser__inner">
-    <div
-      class="about-teaser__portrait about-portrait"
-      {...(aboveFold ? {} : { 'data-reveal': '', 'data-scroll': 'unveil', style: '--unveil-inset: 30% 0 0' })}
-    >
-      <Media image={portrait} alt={portraitAlt} sizes="(min-width: 64em) 28rem, 80vw" priority={aboveFold} />
+  <div class="container about-teaser__inner" {...(aboveFold ? {} : { 'data-reveal': '' })}>
+    <span class="about-teaser__orb" aria-hidden="true"><PeachMark /></span>
+    <div class="about-teaser__text">
+      {eyebrow && <p class="eyebrow" data-field="eyebrow">{eyebrow}</p>}
+      <h2 id={titleId} class="about-teaser__title t-h2" data-field="heading" set:html={renderInline(heading)} />
+      <p class="lede about-teaser__body" data-field="body">{body}</p>
     </div>
-    <div class="about-teaser__text" {...(aboveFold ? {} : { 'data-reveal': '', style: '--reveal-index: 1' })}>
-      <h2 id={titleId} class="about-teaser__title" data-field="heading">{heading}</h2>
-      <p class="t-quote about-teaser__body" data-field="body">{body}</p>
-      <ArrowLink href="/about/" data-field="linkLabel">{linkLabel}</ArrowLink>
-    </div>
+    <a class="btn about-teaser__action" href="/about/">
+      <span data-field="linkLabel">{linkLabel}</span>
+      <Icon name="arrow-right" />
+    </a>
   </div>
 </section>
 
 <style>
   .about-teaser__inner {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-m) var(--space-xl);
+    justify-items: start;
     align-items: center;
   }
 
-  /* An arch: on a 4:5 frame these radii draw a true semicircle on top. */
-  .about-teaser__portrait {
-    --arch: 50% 50% var(--radius-lg) var(--radius-lg) / 40% 40% var(--radius-lg) var(--radius-lg);
-    width: min(100%, 24rem);
-    aspect-ratio: 4 / 5;
-    overflow: clip;
-    border-radius: var(--arch);
-    box-shadow: var(--shadow-md);
+  .about-teaser__orb {
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    padding: 1.25rem;
+    border-radius: 50%;
+    background: var(--gradient-orb);
   }
 
-  .about-teaser__portrait :global(picture) {
+  .about-teaser__orb :global(svg) {
+    width: 100%;
     height: 100%;
   }
 
   .about-teaser__text {
     display: grid;
-    gap: var(--space-s);
-    justify-items: start;
-  }
-
-  .about-teaser__title {
-    font-size: var(--text-h2);
+    gap: var(--space-xs);
   }
 
   .about-teaser__body {
-    max-width: 30ch;
+    max-width: 38rem;
     color: var(--color-text-secondary);
   }
 
-  @media (min-width: 48em) {
+  @media (min-width: 64em) {
     .about-teaser__inner {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: var(--space-2xl);
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .about-teaser__action :global(.icon) {
+      transition: translate var(--duration-base) var(--ease-out);
     }
 
-    .about-teaser__portrait {
-      width: 100%;
+    .about-teaser__action:is(:hover, :focus-visible) :global(.icon) {
+      translate: var(--nudge, none);
     }
   }
 </style>

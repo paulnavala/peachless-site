@@ -1,14 +1,14 @@
 import { test, expect } from './fixtures';
-import { publishedProjects } from './content';
+import { embeddablePrototype, linkedPrototype } from './content';
 
-const project = publishedProjects().find((p) => p.data.blocks.some((b) => b.type === 'prototype'));
+const project = embeddablePrototype();
 
 test.describe('Figma prototype block', () => {
   test.skip(!project, 'no published project has a prototype block');
 
   test.beforeEach(async ({ page }) => {
     // Stub Figma: instant, offline, and it can't steal focus mid-test.
-    await page.route('https://www.figma.com/**', (route) =>
+    await page.route(/^https:\/\/(www|embed)\.figma\.com\//, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title>' })
     );
     await page.goto(`/projects/${project!.id}/`);
@@ -18,7 +18,7 @@ test.describe('Figma prototype block', () => {
     const block = page.locator('[data-prototype]').first();
     await expect(block.locator('iframe.proto__iframe')).toHaveCount(0);
     await block.locator('[data-proto-launch]').click();
-    await expect(block.locator('iframe.proto__iframe')).toHaveAttribute('src', /figma\.com\/embed/);
+    await expect(block.locator('iframe.proto__iframe')).toHaveAttribute('src', /^https:\/\/embed\.figma\.com\/proto\/.*hide-ui=1/);
     await expect(block.locator('a[href*="figma.com"]').first()).toBeVisible();
     // In a device frame the prototype runs inside the device, and the launch card goes.
     const frame = project!.data.blocks.find((b) => b.type === 'prototype')?.frame;
@@ -34,7 +34,7 @@ test.describe('Figma prototype block', () => {
     await open.click();
     const dialog = block.locator('[data-proto-dialog]');
     await expect(dialog).toHaveAttribute('open', '');
-    await expect(dialog.locator('iframe')).toHaveAttribute('src', /figma\.com\/embed/);
+    await expect(dialog.locator('iframe')).toHaveAttribute('src', /^https:\/\/embed\.figma\.com\/proto\/.*hide-ui=1/);
     await expect(dialog.locator('[data-proto-close]')).toBeFocused();
 
     // Content behind a modal dialog is inert: focus can't escape to the footer.
@@ -47,3 +47,18 @@ test.describe('Figma prototype block', () => {
     await expect(open).toBeFocused();
   });
 });
+
+test.describe('Figma Make prototype', () => {
+  const linked = linkedPrototype();
+  test.skip(!linked, 'no published project links out to a Figma Make file');
+
+  test('cannot be embedded, so its button opens it in Figma in a new tab', async ({ page }) => {
+    await page.goto(`/projects/${linked!.id}/`);
+    const block = page.locator('figure.proto').filter({ hasNot: page.locator('[data-prototype]') }).first();
+    const open = block.getByRole('link', { name: /open the prototype in figma/i });
+    await expect(open).toHaveAttribute('href', /figma\.com\/make\//);
+    await expect(open).toHaveAttribute('target', '_blank');
+    await expect(block.locator('[data-proto-fullscreen], dialog, iframe')).toHaveCount(0);
+  });
+});
+

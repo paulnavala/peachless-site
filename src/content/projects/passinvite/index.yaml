@@ -1,0 +1,44 @@
+title: PassInvite invitations
+summary: Interactive web invitations. The guest taps the seal, the envelope opens and the event unfolds.
+disciplines:
+  - invitations
+  - uiux
+year: 2026
+client: PassInvite
+role: Designer
+tools:
+  - lovable
+cover:
+  image: col-sunflower.webp
+  alt: "The Sunflower invitation: the opened card, two scenes further down and the sealed envelope"
+  panel: none
+  fit: cover
+accent: "#C9A24B"
+featured: true
+hidden: false
+order: 2
+blocks:
+  - type: text
+    heading: The idea
+    body: Invitation templates for a digital invitation platform. I design each one and build it as an interactive web invitation in Lovable, an AI app builder. The guest taps the seal, the envelope opens and the event unfolds.
+  - type: gallery
+    heading: Collections
+    images:
+      - image: col-sunflower.webp
+        alt: Sunflower wedding invitation, opened, with two scenes and the sealed envelope
+        caption: Sunflower
+      - image: col-cherry.webp
+        alt: Cherry blossom wedding invitation, opened, with two scenes and the sealed envelope
+        caption: Cherry Blossom
+      - image: col-baby-goose.webp
+        alt: Baby shower invitation with geese, opened, with two scenes and the sealed envelope
+        caption: Baby Goose
+      - image: col-sweet-wild.webp
+        alt: Baby shower invitation with lemon and greenery, opened, with two scenes and the sealed envelope
+        caption: Sweet and Wild
+      - image: col-blush-cradle.webp
+        alt: Pink baby shower invitation with a cradle, opened, with two scenes and the sealed envelope
+        caption: Blush Cradle
+      - image: col-wild-one.webp
+        alt: First birthday invitation with safari animals, opened, with two scenes and the sealed envelope
+        caption: Wild One

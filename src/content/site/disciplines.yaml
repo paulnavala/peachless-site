@@ -1,9 +1,18 @@
 graphicDesign:
-  title: Graphic design
-  description: Logos, identities and brand guidelines — crafted with intention.
+  title: Brand identity & logos
+  description: Marks with a story inside them, and the guidelines that keep them consistent.
+posters:
+  title: Posters & illustration
+  description: One strong idea, printed large.
+invitations:
+  title: Invitations
+  description: Printed and digital, for days people remember.
 uiux:
-  title: UI/UX
-  description: Interfaces and prototypes that connect with people.
+  title: UI/UX design
+  description: Websites and apps that feel easy to use.
+aiVisuals:
+  title: AI visuals & social
+  description: Image and video series held together by design rules.
 photography:
   title: Photography
-  description: Light, texture and careful retouching — before and after.
+  description: Photo editing and retouching, place by place.

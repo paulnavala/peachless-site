@@ -5,10 +5,11 @@
 import Base from '../layouts/Base.astro';
 import PageBody from '../components/sections/PageBody.astro';
 import Hero from '../components/sections/Hero.astro';
+import Fortune from '../components/sections/Fortune.astro';
 import { loadPage } from '../lib/pages';
 
 const { head, plan } = await loadPage('home');
 ---
 <Base {...head}>
-  <PageBody plan={plan} bound={{ hero: Hero }} />
+  <PageBody plan={plan} bound={{ hero: Hero, fortune: Fortune }} />
 </Base>

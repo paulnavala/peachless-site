@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import Media from '../ui/Media.astro';
 
 interface Props {
@@ -7,16 +8,44 @@ interface Props {
   alt: string;
   caption?: string;
   size: 'inline' | 'wide' | 'full';
+  /** A round magnifier that shows the image at full size under the pointer. */
+  loupe?: boolean;
 }
-const { image, alt, caption, size } = Astro.props;
+const { image, alt, caption, size, loupe = false } = Astro.props;
 const sizes = size === 'full' ? '100vw' : size === 'wide' ? '(min-width: 75rem) 75rem, 100vw' : '(min-width: 46rem) 46rem, 100vw';
+// The large picture is only fetched on the first hover.
+const zoom = loupe ? await getImage({ src: image, format: 'webp', width: Math.min(image.width, 3200) }) : undefined;
 ---
 <figure class:list={['image-block', `image-block--${size}`, { 'is-wide': size === 'wide', 'is-full': size === 'full' }]}>
-  <div class="image-block__frame" data-scroll={size === 'inline' ? undefined : 'unveil'}>
+  <div class="image-block__frame" data-scroll={size === 'inline' || zoom ? undefined : 'unveil'} data-loupe={zoom?.src}>
     <Media image={image} alt={alt} sizes={sizes} />
+    {zoom && <div class="loupe" aria-hidden="true" />}
   </div>
+  {zoom && <p class="image-block__hint">Move over the image to look closer.</p>}
   {caption && <figcaption class="block-caption" data-field="caption">{caption}</figcaption>}
 </figure>
+
+<script>
+  // The magnifier: the large picture loads on the first hover, not with the page.
+  for (const box of document.querySelectorAll<HTMLElement>('[data-loupe]')) {
+    const lens = box.querySelector<HTMLElement>('.loupe');
+    if (!lens) continue;
+    const zoom = 2.4;
+    box.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && !lens.style.backgroundImage) lens.style.backgroundImage = `url("${box.dataset.loupe}")`;
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = box.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const half = lens.offsetWidth / 2;
+      lens.style.translate = `${x - half}px ${y - half}px`;
+      lens.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;
+      lens.style.backgroundPosition = `${half - x * zoom}px ${half - y * zoom}px`;
+    });
+  }
+</script>
 
 <style>
   .image-block {
@@ -25,6 +54,7 @@ const sizes = size === 'full' ? '100vw' : size === 'wide' ? '(min-width: 75rem) 
   }
 
   .image-block__frame {
+    position: relative;
     overflow: clip;
     border-radius: var(--radius-lg);
     background: var(--color-surface);
@@ -42,5 +72,45 @@ const sizes = size === 'full' ? '100vw' : size === 'wide' ? '(min-width: 75rem) 
 
   .image-block--full .block-caption {
     padding-inline: var(--gutter);
+  }
+
+  /* The magnifier: a round lens that shows the large picture under the pointer. */
+  .loupe {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: clamp(10rem, 16vw, 15rem);
+    aspect-ratio: 1;
+    border: 3px solid var(--postcard);
+    border-radius: 50%;
+    background-repeat: no-repeat;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .image-block__hint {
+    display: none;
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-loupe] {
+      cursor: zoom-in;
+    }
+
+    [data-loupe]:hover .loupe {
+      opacity: 1;
+    }
+
+    .image-block__hint {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .loupe {
+      transition: opacity var(--duration-fast) var(--ease-standard);
+    }
   }
 </style>

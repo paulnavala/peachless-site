@@ -13,6 +13,8 @@ interface Props {
 }
 const { project } = Astro.props;
 const { title, summary, disciplines, cover, accent } = project.data;
+// A logo shown in the peachless colours on its card shows its own colours here.
+const art = cover.original ? { image: cover.original, panel: cover.originalPanel, fit: 'contain' as const } : { image: cover.image, panel: cover.panel, fit: cover.fit };
 ---
 <section class="next-project sheet" data-next-step aria-labelledby="next-project-title" style={projectTheme(accent)}>
   <div class="container next-project__inner">
@@ -21,7 +23,7 @@ const { title, summary, disciplines, cover, accent } = project.data;
       <h2
         id="next-project-title"
         class="next-project__title work-title"
-        data-size={title.length <= 12 ? 'short' : 'long'}
+        data-size={title.length <= 12 ? 'short' : title.length <= 24 ? 'long' : 'longer'}
         style={{ '--vt-title': `work-title-${project.id}` }}
       >
         <a class="next-project__link" href={`/projects/${project.id}/`} data-testid="next-project">{title}</a>
@@ -35,11 +37,11 @@ const { title, summary, disciplines, cover, accent } = project.data;
       href={`/projects/${project.id}/`}
       tabindex="-1"
       aria-hidden="true"
-      data-panel={cover.panel}
+      data-panel={art.panel}
       data-cursor="Next"
       style={{ '--vt': `work-${project.id}` }}
     >
-      <Media image={cover.image} alt="" sizes="(min-width: 64em) 44rem, 100vw" fit={cover.fit} />
+      <Media image={art.image} alt="" sizes="(min-width: 64em) 44rem, 100vw" fit={art.panel === 'none' ? 'cover' : art.fit} />
     </a>
   </div>
 </section>
@@ -73,6 +75,11 @@ const { title, summary, disciplines, cover, accent } = project.data;
      ("peachless. / brand identity", never "peachless. / brand / identity"). */
   .next-project__title[data-size='long'] {
     font-size: min(var(--text-hero), 18cqi);
+  }
+
+  /* A title of a few words ("43rd Chicago Latino Film Festival") still keeps to two lines. */
+  .next-project__title[data-size='longer'] {
+    font-size: min(var(--text-hero), 11cqi);
   }
 
   .next-project__link {

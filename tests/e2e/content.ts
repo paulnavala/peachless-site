@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { TOOLS } from '../../src/lib/content-schema';
-import { nextProject, published, toolCounts } from '../../src/lib/project-order';
+import { hasOwnPage, nextProject, published, toolCounts } from '../../src/lib/project-order';
+import { figmaEmbed } from '../../src/lib/figma';
 
 /**
  * Specs read their expectations from the content files instead of hardcoding
@@ -52,7 +53,7 @@ export interface ProjectData {
   outcome?: string;
   tools?: string[];
   year?: number;
-  cover: { image: string; alt: string; panel?: string; fit?: string };
+  cover: { image: string; alt: string; panel?: string; fit?: string; original?: string; originalPanel?: string; zoom?: string };
   accent?: string;
   featured?: boolean;
   compact?: boolean;
@@ -67,6 +68,8 @@ export interface PhotoData {
   image: string;
   alt: string;
   before?: string;
+  location?: string;
+  country?: string;
   featured?: boolean;
   hidden?: boolean;
   order?: number;
@@ -80,7 +83,7 @@ const entries = <T>(collection: string) =>
 export const allProjects = () => entries<ProjectData>('projects');
 export const publishedProjects = () => published(allProjects());
 export const hiddenProjects = () => allProjects().filter((p) => p.data.hidden);
-export const nextOf = (id: string) => nextProject(publishedProjects(), id);
+export const nextOf = (id: string) => nextProject(storyProjects(), id);
 export const publishedPhotos = () => published(entries<PhotoData>('photos'));
 
 /** Tools in use and how many projects use each, in the site's order. */
@@ -102,9 +105,33 @@ export const allRoutes = () => [
   '/projects/graphic-design/',
   '/projects/uiux/',
   ...toolRoutes(),
-  ...publishedProjects().map((p) => `/projects/${p.id}/`),
+  ...storyProjects().map((p) => `/projects/${p.id}/`),
   '/photography/',
   '/about/',
   '/contact/',
   ...customRoutes(),
 ];
+
+/** A heading as it reads on the page: words between *stars* are set in italics, the stars dropped. */
+export const plain = (text: string) => text.replace(/\*/g, '');
+
+/** The first published project whose prototype block can be embedded (not a Figma Make file). */
+export function embeddablePrototype() {
+  return publishedProjects().find((p) =>
+    p.data.blocks.some((b) => b.type === 'prototype' && figmaEmbed(String((b as { url?: string }).url ?? '')))
+  );
+}
+
+/** The first published project whose prototype block links out to Figma instead. */
+export function linkedPrototype() {
+  return publishedProjects().find((p) =>
+    p.data.blocks.some((b) => b.type === 'prototype' && !figmaEmbed(String((b as { url?: string }).url ?? '')))
+  );
+}
+
+/** Published projects with a page of their own: every one but the logos shown as small tiles. */
+export const storyProjects = () => publishedProjects().filter(hasOwnPage);
+
+/** Published logos shown as small tiles: the logo and its name, with no page. */
+export const tileOnlyProjects = () => publishedProjects().filter((p) => !hasOwnPage(p));
+

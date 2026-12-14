@@ -1,0 +1,23 @@
+title: tangible
+summary: A logo for tangible, a fingertip touching a glowing network globe beside a mint wordmark.
+disciplines:
+  - graphic-design
+year: 2026
+tools:
+  - illustrator
+cover:
+  image: logo-peach-square.webp
+  alt: "The tangible logo in peachless colours: a fingertip touching a network globe, beside the wordmark"
+  panel: none
+  fit: cover
+  original: tangible.webp
+  originalPanel: none
+accent: "#17132B"
+featured: false
+compact: true
+hidden: false
+order: 6
+blocks:
+  - type: text
+    heading: The idea
+    body: A mark about technology you can touch. A fingertip meets a glowing network globe, set beside a mint wordmark.

@@ -6,6 +6,7 @@ import type { Project } from '../../lib/content';
 import type { Chapter } from '../../lib/chapters';
 import { DISCIPLINE_LABELS, TOOL_LABELS, disciplineList, sortDisciplines, sortTools } from '../../lib/content-schema';
 import ArrowLink from '../ui/ArrowLink.astro';
+import { shownCover } from '../../lib/cover';
 import Media from '../ui/Media.astro';
 
 interface Props {
@@ -28,6 +29,17 @@ const credits = [
 ].filter((c) => c.value);
 const toolLinks = sortTools(tools).map((t) => ({ href: `/projects/tools/${t}/`, label: TOOL_LABELS[t] }));
 const pad = (n: number) => String(n).padStart(2, '0');
+// The cover is shown whole, in a frame its own shape: a poster stands tall, a
+// slide stays a slide, and nothing is cropped or blown up. Only a logo on a
+// panel keeps the wide frame, with room around it.
+// A logo whose card is in the peachless colours opens in its own colours.
+const art = shownCover(cover, title);
+const logo = art.fit === 'contain' && art.panel !== 'none';
+// A logo artwork with its own background is shown wide, cropped around the
+// middle where the logo sits, so it isn't lost in a square of background.
+const wideArt = !!cover.original && cover.originalPanel === 'none';
+const ratio = logo || wideArt ? 16 / 9 : Math.min(Math.max(art.image.width / art.image.height, 0.5), 2.4);
+const tall = !logo && ratio < 1;
 ---
 <header class="project-hero">
   <div class="container project-hero__top">
@@ -100,8 +112,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
   </div>
   <div class="container container--wide">
-    <div class="project-hero__media work-media" data-panel={cover.panel} style={{ '--vt': `work-${project.id}` }}>
-      <Media image={cover.image} alt={cover.alt} sizes="(min-width: 90rem) 90rem, 100vw" fit={cover.fit} priority />
+    <div
+      class:list={['project-hero__media work-media', { 'project-hero__media--shaped': !logo, 'project-hero__media--tall': tall, 'project-hero__media--centred': wideArt }]}
+      data-panel={logo ? art.panel : 'none'}
+      style={{ '--vt': `work-${project.id}`, '--ratio': String(ratio) }}
+    >
+      <Media image={art.image} alt={art.alt} sizes={tall ? '(min-width: 48em) 34rem, 100vw' : '(min-width: 90rem) 90rem, 100vw'} fit={logo ? art.fit : 'cover'} priority />
     </div>
   </div>
 </header>
@@ -277,10 +293,28 @@ const pad = (n: number) => String(n).padStart(2, '0');
     height: 100%;
   }
 
+  /* The cover's own shape, never taller than the screen, centred. */
+  .project-hero__media--shaped {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    width: min(100%, calc((100svh - var(--header-h)) * 0.9 * var(--ratio)));
+    margin-inline: auto;
+  }
+
+  /* A poster or a phone-shaped frame stands no wider than a page of a book. */
+  .project-hero__media--tall {
+    width: min(100%, 34rem, calc((100svh - var(--header-h)) * 0.9 * var(--ratio)));
+    border-radius: var(--radius-lg);
+  }
+
   /* A cropped cover is a screenshot: keep its top (the page's own header) in
      view, like a browser window would. */
   .project-hero__media :global(.media--cover) {
     object-position: top;
+  }
+
+  .project-hero__media--centred :global(.media--cover) {
+    object-position: center;
   }
 
   @media (min-width: 48em) {

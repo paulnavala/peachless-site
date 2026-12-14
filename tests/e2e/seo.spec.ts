@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { allRoutes, publishedProjects, site } from './content';
+import { allRoutes, publishedProjects, site, storyProjects } from './content';
 
 const ORIGIN = 'https://peachless.design';
 
@@ -43,7 +43,7 @@ test('about describes the same person', async ({ page }) => {
 });
 
 test('each project describes the work and its place in the site', async ({ page }) => {
-  for (const project of publishedProjects()) {
+  for (const project of storyProjects()) {
     const url = `${ORIGIN}/projects/${project.id}/`;
     await page.goto(`/projects/${project.id}/`);
     const nodes = await graph(page);

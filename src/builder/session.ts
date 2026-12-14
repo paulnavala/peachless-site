@@ -75,7 +75,9 @@ function pagesFrom(files: RepoSnapshot['files']) {
     if (id) return [{ id, path: file.path, raw: parse(file.text) as RawPage }];
     const project = PROJECT_FILE.exec(file.path)?.[1];
     if (!project) return [];
-    const doc = parse(file.text) as { title: string; blocks?: Record<string, unknown>[] };
+    const doc = parse(file.text) as { title: string; compact?: boolean; blocks?: Record<string, unknown>[] };
+    // A logo shown as a small tile has no page, so there is no case study to edit.
+    if (doc.compact) return [];
     const sections = (doc.blocks ?? []).map((block, i) => ({ id: `block-${i}`, ...block }) as RawSection);
     return [{ id: `${PROJECT}${project}`, path: file.path, raw: { title: doc.title, story: true, sections }, project: doc }];
   });

@@ -14,4 +14,9 @@ export const REDIRECTS = {
   '/projects/ui-ux': '/projects/uiux/',
   '/projects/guidelines': '/projects/peachless/',
   '/projects/tools': '/projects/', // the "Made with" pages live below it; it has no page of its own
+  // Logos became small tiles on the Work page, with no page of their own.
+  '/projects/blend': '/projects/graphic-design/',
+  '/projects/fish-seafood': '/projects/graphic-design/',
+  '/projects/intouch': '/projects/graphic-design/',
+  '/projects/the-world': '/projects/graphic-design/',
 };

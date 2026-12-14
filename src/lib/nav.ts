@@ -15,5 +15,11 @@ export function navCurrent(href: string, path: string): 'page' | 'true' | undefi
   const here = normalizePath(path);
   if (link === here) return 'page';
   if (link !== '/' && here.startsWith(link + '/')) return 'true';
+  // Photography is one of the kinds of work, so it lights up "Work".
+  const home = Object.entries(PART_OF).find(([page]) => here === page || here.startsWith(page + '/'))?.[1];
+  if (home === link) return 'true';
   return undefined;
 }
+
+/** Pages that live outside a section's own folder but belong to it. */
+const PART_OF: Record<string, string> = { '/photography': '/projects' };

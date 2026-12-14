@@ -4,7 +4,7 @@ import type { SectionProps } from '../../lib/pages';
 
 type Props = SectionProps<'work-header'>;
 const { section, data, last: _last, aboveFold: _aboveFold, class: className, ...rest } = Astro.props;
-const { heading, lede, current, counts, labels, tools } = data;
+const { heading, lede, current, counts, labels } = data;
 ---
 <section class:list={['section section--tight work-header', className]} {...rest}>
   <div class="container">
@@ -12,7 +12,7 @@ const { heading, lede, current, counts, labels, tools } = data;
     <h1 class="work-header__title" data-field="heading">{heading}</h1>
     {lede && <p class="lede" data-field="intro">{lede}</p>}
     <div class="work-header__filters">
-      <FilterChips current={current} counts={counts} labels={labels} tools={tools} />
+      <FilterChips current={current} counts={counts} labels={labels} photos={data.photos} />
     </div>
   </div>
 </section>

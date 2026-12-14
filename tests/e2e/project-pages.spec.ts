@@ -1,9 +1,9 @@
 import { test, expect } from './fixtures';
-import { hiddenProjects, nextOf, publishedProjects } from './content';
+import { hiddenProjects, nextOf, publishedProjects, storyProjects, tileOnlyProjects } from './content';
 import { storyChapters, TOC_MIN_CHAPTERS } from '../../src/lib/chapters';
 
 test.describe('project pages', () => {
-  for (const project of publishedProjects()) {
+  for (const project of storyProjects()) {
     test(`/projects/${project.id}/ tells its story and leads on`, async ({ page }) => {
       const response = await page.goto(`/projects/${project.id}/`);
       expect(response?.status()).toBe(200);
@@ -14,7 +14,9 @@ test.describe('project pages', () => {
         'content',
         project.data.seo?.description || project.data.summary
       );
-      await expect(page.locator('.project-hero__media img')).toHaveAttribute('alt', project.data.cover.alt);
+      // A logo shown in the peachless colours on its card opens in its own colours.
+      const alt = project.data.cover.original ? `The ${project.data.title} logo in its own colours` : project.data.cover.alt;
+      await expect(page.locator('.project-hero__media img')).toHaveAttribute('alt', alt);
 
       const next = nextOf(project.id);
       if (next) {
@@ -25,10 +27,12 @@ test.describe('project pages', () => {
       await expect(page.locator('main [data-next-step]')).toHaveCount(1);
     });
 
-    test(`/projects/${project.id}/ has chapters, its own colour and its device frames`, async ({ page }) => {
+    test(`/projects/${project.id}/ has chapters, the site’s peach, its own colour behind logos, and its device frames`, async ({ page }) => {
       await page.goto(`/projects/${project.id}/`);
       const article = page.locator('article.project');
-      await expect(article).toHaveAttribute('style', project.data.accent ? /--project-tint:\s*#[0-9a-f]{6}/i : /--project-tint:/);
+      // Bands stay peach on every project; the accent only colours logo panels.
+      await expect(article).toHaveAttribute('style', /--project-tint:\s*var\(--blush\)/);
+      if (project.data.accent) await expect(article).toHaveAttribute('style', /--project-tint-deep:\s*#[0-9a-f]{6}/i);
 
       // Every headed block is an anchored chapter; three or more get a list.
       const chapters = storyChapters(project.data.blocks);
@@ -46,7 +50,7 @@ test.describe('project pages', () => {
           await expect(page.locator(`.gallery-block--${block.frame} .device--${block.frame}`)).toHaveCount(block.images.length);
         }
         if (block.type === 'prototype' && block.frame && block.frame !== 'none') {
-          await expect(page.locator(`[data-prototype].proto--${block.frame} .device--${block.frame}`)).toHaveCount(1);
+          await expect(page.locator(`.proto.proto--${block.frame} .device--${block.frame}`)).toHaveCount(1);
         }
       }
     });
@@ -54,7 +58,7 @@ test.describe('project pages', () => {
 
   const phoneGallery = publishedProjects().find((p) => p.data.blocks.some((b) => b.type === 'gallery' && b.frame === 'phone'));
   test('a case study opens with its challenge and outcome, when it has them', async ({ page }) => {
-    for (const { id, data } of publishedProjects()) {
+    for (const { id, data } of storyProjects()) {
       await page.goto(`/projects/${id}/`);
       const brief = page.locator('.project-brief');
       await expect(brief, id).toHaveCount(data.challenge || data.outcome ? 1 : 0);
@@ -85,6 +89,13 @@ test.describe('project pages', () => {
     const marker = await page.locator('.text-block__body ul').first().evaluate((ul) => getComputedStyle(ul).listStyleType);
     expect(marker).toBe('"– "');
   });
+
+  for (const project of tileOnlyProjects()) {
+    test(`the logo tile ${project.id} has no page of its own`, async ({ page }) => {
+      await page.goto(`/projects/${project.id}/`);
+      await expect(page.locator('article.project')).toHaveCount(0);
+    });
+  }
 
   for (const project of hiddenProjects()) {
     test(`hidden /projects/${project.id}/ has no page`, async ({ page }) => {

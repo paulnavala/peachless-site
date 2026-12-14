@@ -9,15 +9,16 @@ challenge: Give people a place to write down the moments when music moved them, 
 outcome: A working app prototype built in Figma Make, with fifteen genres and every story in eight languages.
 tools:
   - figma
+  - figma-make
 cover:
   image: cover.webp
   alt: Melody Memoirs in a browser window, its welcome page in light mode, beside a phone showing the same page in dark mode
   panel: none
   fit: cover
 accent: "#58433B"
-featured: true
+featured: false
 hidden: false
-order: 2
+order: 8
 blocks:
   - type: text
     heading: The idea
@@ -29,10 +30,6 @@ blocks:
         alt: Melody Memoirs logo in its original colours
         label: Original colours
         panel: accent
-      - image: logo-peach.png
-        alt: Melody Memoirs logo redrawn in the peachless. palette
-        label: In the peachless. palette
-        panel: linen
   - type: text
     heading: The prototype
     body: |-

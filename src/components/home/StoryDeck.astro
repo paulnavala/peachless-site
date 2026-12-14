@@ -1,11 +1,10 @@
 ---
-// Selected work as a deck of stories: on screens with room for it, each card
-// sticks under the header while the next one slides over it, and the covered
-// card recedes. Phones, short or zoomed screens get a plain list.
+// The newest work as three cards, each tilted a little and straightening under
+// the pointer: the cover, the title, what kind of work it is and a way in.
 import type { Project } from '../../lib/content';
 import { disciplineList } from '../../lib/content-schema';
 import { hasPrototype } from '../../lib/project-order';
-import { projectTheme } from '../../lib/project-theme';
+import { shownCover } from '../../lib/cover';
 import Media from '../ui/Media.astro';
 import Icon from '../ui/Icon.astro';
 
@@ -17,47 +16,40 @@ interface Props {
 }
 const { projects, headingLevel = 3, aboveFold = false } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <ol class="deck" role="list">
   {
     projects.map((project, i) => {
-      const { title, summary, disciplines, year, cover, accent } = project.data;
+      const { title, disciplines, year } = project.data;
+      const cover = shownCover(project.data.cover, title);
+      // Each card keeps its cover's own shape (a poster tall, a set of screens
+      // wide), so no cover is cropped; within reason, so no card gets extreme.
+      const ratio = Math.min(Math.max(cover.image.width / cover.image.height, 3 / 4), 3 / 2);
       return (
-        <li class="deck__item" style={{ '--i': i }}>
-          <article class="deck-card card" data-testid="work-card" style={projectTheme(accent)}>
-            <div class="deck-card__sheet">
-              <div
-                class="deck-card__media card__media work-media"
-                data-panel={cover.panel}
-                data-cursor="View"
-                {...(aboveFold && i === 0 ? {} : { 'data-reveal': '', 'data-scroll': 'unveil' })}
-                style={{ '--vt': `work-${project.id}` }}
-              >
-                <Media image={cover.image} alt="" sizes="(min-width: 64em) 44rem, 100vw" fit={cover.fit} priority={aboveFold && i === 0} />
-              </div>
-              <div class="deck-card__body">
-                <p class="deck-card__count" aria-hidden="true">
-                  {pad(i + 1)}
-                  <span>/ {pad(projects.length)}</span>
-                </p>
-                <p class="deck-card__meta">
-                  <span>{disciplineList(disciplines)}</span>
-                  {year && <span class="deck-card__year">{year}</span>}
-                  {hasPrototype(project) && <span>Live prototype</span>}
-                </p>
-                <Heading class="deck-card__title work-title" style={{ '--vt-title': `work-title-${project.id}` }}>
-                  <a class="card__link" href={`/projects/${project.id}/`}>
-                    {title}
-                  </a>
-                </Heading>
-                <p class="deck-card__summary">{summary}</p>
-                <span class="deck-card__cta" aria-hidden="true">
-                  Read the story
-                  <Icon name="arrow-right" />
-                </span>
-              </div>
+        <li class="deck__item" {...(aboveFold && i === 0 ? {} : { 'data-reveal': '', style: { '--reveal-index': i } })}>
+          <article class="deck-card card" data-testid="work-card">
+            <div
+              class="deck-card__media card__media work-media"
+              data-panel={cover.fit === 'cover' ? 'none' : cover.panel}
+              data-cursor="View"
+              style={{ '--vt': `work-${project.id}`, '--ratio': ratio.toFixed(4) }}
+            >
+              <Media image={cover.image} alt="" sizes="(min-width: 64em) 26rem, (min-width: 48em) 33vw, 100vw" fit="cover" priority={aboveFold && i === 0} />
             </div>
+            <Heading class="deck-card__title work-title" style={{ '--vt-title': `work-title-${project.id}` }}>
+              <a class="card__link" href={`/projects/${project.id}/`}>
+                {title}
+              </a>
+            </Heading>
+            <p class="deck-card__meta">
+              <span>{disciplineList(disciplines)}</span>
+              {year && <span>{year}</span>}
+              {hasPrototype(project) && <span>Live prototype</span>}
+            </p>
+            <span class="deck-card__cta" aria-hidden="true">
+              View case study
+              <Icon name="arrow-right" />
+            </span>
           </article>
         </li>
       );
@@ -67,231 +59,99 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <style>
   .deck {
-    --deck-top: calc(var(--header-h-condensed) + var(--space-s));
-    --deck-peek: var(--space-s);
-    --deck-gap: var(--space-xl);
-    --deck-h: min(34rem, 100svh - var(--deck-top) - var(--space-xl));
-    --deck-step: calc(var(--deck-h) + var(--deck-gap) - var(--deck-peek));
-    /* A flex column, not a grid: a sticky grid item can't leave its own area. */
-    display: flex;
-    flex-direction: column;
-    gap: var(--deck-gap);
+    display: grid;
+    gap: var(--space-xl) var(--space-l);
     margin: 0;
   }
 
-  .deck-card__sheet {
-    position: relative;
-    display: grid;
-    overflow: clip;
-    border-radius: var(--radius-xl);
-    background: var(--project-tint, var(--color-surface));
-    box-shadow: var(--shadow-lg);
-    transform-origin: 50% 0;
+  @media (min-width: 48em) {
+    .deck {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      /* Covers keep their own shapes, so the cards stand on one line: the
+         titles align, and the pictures rise to their own heights. */
+      align-items: end;
+      padding-block-end: var(--space-xl);
+    }
+
+    .deck-card {
+      rotate: -1.5deg;
+    }
+
+    /* The middle card sits lower, so the three read as a loose hand of cards.
+       (An offset, not a margin: the reveal owns the item's translate.) */
+    .deck__item:nth-child(2) {
+      position: relative;
+      inset-block-start: var(--space-xl);
+    }
+
+    .deck__item:nth-child(2) .deck-card {
+      rotate: 1deg;
+    }
+
+    .deck__item:nth-child(3) .deck-card {
+      rotate: -0.5deg;
+    }
   }
 
-  /* Dims a card once the next one covers it (scroll-linked, below). */
-  .deck-card__sheet::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-raised);
-    background: var(--color-scrim);
-    opacity: 0;
-    pointer-events: none;
+  .deck-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-3xs);
   }
 
   .deck-card__media {
-    --ratio: 4 / 3;
-    --panel-pad: 16%;
-    border-radius: 0;
+    margin-block-end: var(--space-xs);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 24px 50px color-mix(in srgb, var(--terracotta) 22%, transparent);
   }
 
   .deck-card__media :global(picture) {
     height: 100%;
   }
 
-  .deck-card__body {
-    display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: var(--space-xs);
-    padding: var(--space-m) var(--space-m-xl) var(--space-l);
-  }
-
-  /* "01 / 03": lining figures (old-style "01" reads as "o1"); the total is
-     small, so it is set in Inter, not the serif. */
-  .deck-card__count {
-    font-family: var(--font-display);
+  .deck-card__title {
     font-size: var(--text-title);
-    font-variant-numeric: lining-nums tabular-nums;
-    line-height: 1;
-    color: var(--project-ink, var(--color-accent-text));
-  }
-
-  .deck-card__count span {
-    margin-inline-start: 0.2em;
-    font-family: var(--font-body);
-    font-size: var(--text-small);
-    color: var(--color-text-secondary);
+    font-weight: var(--weight-display-sm);
+    line-height: var(--leading-heading);
   }
 
   .deck-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.75em;
+    gap: 0 var(--space-xs);
     font-size: var(--text-small);
     color: var(--color-text-secondary);
   }
 
-  .deck-card__year {
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .deck-card__title {
-    font-size: var(--text-h2);
-    font-weight: var(--weight-display);
-    line-height: var(--leading-heading);
-  }
-
-  .deck-card__title a {
-    color: inherit;
-  }
-
-  .deck-card__summary {
-    max-width: 42ch;
-    color: var(--color-text-secondary);
-  }
-
   .deck-card__cta {
+    pointer-events: none;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
     margin-block-start: var(--space-2xs);
-    font-size: var(--text-ui);
-    font-weight: var(--weight-medium);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent-text);
   }
 
-  .deck-card__cta :global(svg) {
-    width: 1em;
-    height: 1em;
+  .deck-card:is(:hover, :focus-within) .deck-card__title {
+    color: var(--color-link-hover);
   }
 
-  @media (min-width: 64em) {
-    .deck-card__sheet {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
-    .deck-card__media {
-      aspect-ratio: auto;
-      min-block-size: 26rem;
-    }
-
-    .deck-card__body {
-      padding: var(--space-xl);
-    }
-  }
-
-  /* The deck: only where a whole card fits under the header. The height query
-     also switches it off at 200% zoom and with large default text. */
-  @media (min-width: 48em) and (min-height: 40em) {
-    .deck__item {
-      position: sticky;
-      top: calc(var(--deck-top) + var(--i) * var(--deck-peek));
-    }
-
-    /* A focused card comes to the front, so focus is never hidden (WCAG 2.4.11). */
-    .deck__item:focus-within {
-      z-index: var(--z-raised);
-    }
-
-    .deck-card__sheet {
-      block-size: var(--deck-h);
-      grid-template-rows: minmax(0, 1fr) auto;
-    }
-
-    /* A wide, short strip above the text: panel padding is measured against
-       the width, so keep its vertical share small or a logo has no room. */
-    .deck-card__media {
-      --panel-pad: 4% 18%;
-      aspect-ratio: auto;
-      min-block-size: 0;
-    }
-  }
-
-  /* Only the stacked card above the text has a fixed height to share: there,
-     a long summary stops at four lines so the cover keeps its strip. */
-  @media (min-width: 48em) and (width < 64em) and (min-height: 40em) {
-    .deck-card__summary {
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-  }
-
-  @media (min-width: 64em) and (min-height: 40em) {
-    .deck-card__sheet {
-      grid-template-rows: none;
-    }
-
-    .deck-card__media {
-      --panel-pad: 14%;
-    }
-  }
-
-  /* The cover leans in and the cue's arrow leads on: under the pointer and
-     for keyboard focus alike (the image and icon own their transitions). */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .deck-card:is(:hover, :focus-within) .deck-card__media :global(.media) {
-      scale: var(--hover-scale);
+    .deck-card {
+      transition:
+        rotate var(--duration-slow) var(--ease-out),
+        translate var(--duration-slow) var(--ease-out);
+    }
+
+    .deck .deck-card:is(:hover, :focus-within) {
+      rotate: 0deg;
+      translate: 0 -0.5rem;
     }
 
     .deck-card:is(:hover, :focus-within) .deck-card__cta :global(.icon) {
       translate: var(--nudge, none);
-    }
-  }
-
-  /* Depth: a card recedes and dims while the next one slides over it. Driven by
-     the list's own (non-sticky) timeline with exact offsets: card i starts when
-     card i+1 reaches its bottom edge and finishes when card i+1 sticks. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 48em) and (min-height: 40em) {
-      .deck {
-        view-timeline-name: --deck;
-        view-timeline-axis: block;
-        view-timeline-inset: var(--deck-top) 0px;
-      }
-
-      .deck__item:not(:last-child) .deck-card__sheet,
-      .deck__item:not(:last-child) .deck-card__sheet::after {
-        animation: deck-recede linear both;
-        animation-timeline: --deck;
-        animation-range:
-          exit-crossing calc(var(--i) * var(--deck-step) + var(--deck-gap))
-          exit-crossing calc((var(--i) + 1) * var(--deck-step));
-      }
-
-      .deck__item:not(:last-child) .deck-card__sheet::after {
-        animation-name: deck-dim;
-      }
-
-      .deck__item:focus-within .deck-card__sheet,
-      .deck__item:focus-within .deck-card__sheet::after {
-        animation: none;
-      }
-
-      @keyframes deck-recede {
-        to {
-          transform: scale(0.94);
-        }
-      }
-
-      @keyframes deck-dim {
-        to {
-          opacity: 0.45;
-        }
-      }
     }
   }
 </style>

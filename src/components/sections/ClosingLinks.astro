@@ -1,6 +1,7 @@
 ---
 import CtaBand from '../CtaBand.astro';
 import ArrowLink from '../ui/ArrowLink.astro';
+import Icon from '../ui/Icon.astro';
 import type { SectionProps } from '../../lib/pages';
 
 type Props = SectionProps<'cta-band'>;
@@ -15,8 +16,20 @@ const { id, eyebrow, heading, body, surface } = section;
   body={body}
   tone={surface === 'default' ? undefined : surface}
   nextStep={last}
+  photo={data.photo?.data.image}
   class={className}
   {...rest}
 >
-  {data.links.map((link) => <ArrowLink href={link.link}>{link.label}</ArrowLink>)}
+  {
+    data.links.map((link, i) =>
+      data.photo && i === 0 ? (
+        <a class="btn btn--accent btn--lg" href={link.link}>
+          {link.label}
+          <Icon name="arrow-right" />
+        </a>
+      ) : (
+        <ArrowLink href={link.link}>{link.label}</ArrowLink>
+      ),
+    )
+  }
 </CtaBand>
