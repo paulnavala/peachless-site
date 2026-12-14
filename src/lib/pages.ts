@@ -36,6 +36,7 @@ import { reelPicks, toolCounts, workView } from './project-order';
 import { projectTheme } from './project-theme';
 import { SAMPLES } from './section-samples';
 import { personLd, websiteLd, type JsonLdNode } from './structured-data';
+import { shownCover } from './cover';
 
 export interface ReelTile {
   href: string;
@@ -188,7 +189,8 @@ async function reelTiles(projects: Project[], deck: Project[], photos: Photo[], 
       const { image, title } = pick.entry.data;
       return { href: '/photography/', label: title, image, fit: 'cover', panel: 'none', ratio: photoRatio(image.width, image.height) };
     }
-    const { cover, title, accent } = pick.entry.data;
+    const { title, accent } = pick.entry.data;
+    const cover = shownCover(pick.entry.data.cover, title);
     const ratio = cover.fit === 'cover' ? '4 / 3' : cover.image.width / cover.image.height > 1.2 ? '1 / 1' : '4 / 5';
     return {
       href: `/projects/${pick.entry.id}/`,
@@ -239,10 +241,15 @@ async function disciplineEntries(projects: Project[], photos: Photo[]): Promise<
   };
   const kinds = DISCIPLINES.map((discipline) => {
     const list = projects.filter((p) => p.data.disciplines.includes(discipline));
+    // Invitations are counted one by one: one project holds a whole collection.
+    const invitations =
+      discipline === 'invitations'
+        ? list.reduce((n, p) => n + p.data.blocks.reduce((m, b) => m + (b.type === 'gallery' ? b.images.length : 0), 0), 0)
+        : 0;
     return {
       ...copy[DISCIPLINE_COPY_KEYS[discipline]],
       href: `/projects/${discipline}/`,
-      count: plural(list.length, 'project'),
+      count: invitations ? plural(invitations, 'invitation') : plural(list.length, 'project'),
       total: list.length,
       peek: peekOf(discipline, list),
     };

@@ -21,8 +21,3 @@ blocks:
   - type: text
     heading: The idea
     body: A mark about technology you can touch. A fingertip meets a glowing network globe, set beside a mint wordmark.
-  - type: image
-    image: tangible-banner.webp
-    alt: "The full tangible lockup: the globe mark beside the mint wordmark on a dark background"
-    caption: The full lockup
-    size: full

@@ -113,30 +113,24 @@ test.describe('Work index', () => {
     await expect(page.locator('.site-header a[href="/projects/"]')).toHaveAttribute('aria-current', 'true');
   });
 
-  test('the Made with line lists every tool in use, in order, with its count', async ({ page }) => {
+  test('the filters are the kinds of work alone, with no numbers', async ({ page }) => {
     await page.goto('/projects/');
-    const tools = page.locator('.filter-chips__row--tools a');
-    test.skip(toolsInUse().length < 2, 'one tool alone is no choice');
-    await expect(tools).toHaveCount(toolsInUse().length);
-    for (const [i, { tool, count }] of toolsInUse().entries()) {
-      await expect(tools.nth(i)).toHaveAttribute('href', `/projects/tools/${tool}/`);
-      await expect(tools.nth(i)).toContainText(TOOL_LABELS[tool]);
-      await expect(tools.nth(i).locator('.chip__count')).toHaveText(String(count));
-    }
+    await expect(page.locator('.filter-chips .chip__count')).toHaveCount(0);
+    await expect(page.locator('.filter-chips a[href^="/projects/tools/"]')).toHaveCount(0);
   });
 
   for (const { tool, count } of toolsInUse()) {
     const path = `/projects/tools/${tool}/`;
-    test(`${path} shows only the projects made with it, with one current filter`, async ({ page }) => {
+    test(`${path} shows only the projects made with it`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('h1')).toHaveText(`Made with ${TOOL_LABELS[tool]}`);
       const expected = projects.filter((p) => p.data.tools?.includes(tool));
       expect(expected).toHaveLength(count);
       await expect(page.getByTestId('work-card')).toHaveCount(count);
       for (const p of expected) await expect(page.locator(`a.card__link[href="/projects/${p.id}/"]`)).toBeVisible();
-      await expect(page.locator('.filter-chips a[aria-current]')).toHaveCount(1);
-      await expect(page.locator('.filter-chips__row--tools a[aria-current="page"]')).toHaveAttribute('href', path);
-      await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(1);
+      // A tool page is reached from About and the project credits; no kind is current on it.
+      await expect(page.locator('.filter-chips a[aria-current]')).toHaveCount(0);
+      await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`));
     });
   }

@@ -84,7 +84,8 @@ test.describe('wide screens (1440)', () => {
     for (const p of projects) {
       await page.goto(`/projects/${p.id}/`);
       const positions = await page
-        .locator('.project-hero__media .media--cover, .proto__frame .media--cover')
+        // A logo artwork with its own background is cropped around its middle instead.
+        .locator('.project-hero__media:not(.project-hero__media--centred) .media--cover, .proto__frame .media--cover')
         .evaluateAll((els) => els.map((e) => getComputedStyle(e).objectPosition));
       for (const position of positions) expect(position, p.id).toBe('50% 0%');
     }
@@ -234,7 +235,8 @@ test.describe('the narrowest phones (320)', () => {
     test(`${p.id}: the prototype's launch button sits under a small still`, async ({ page }) => {
       await page.goto(`/projects/${p.id}/`);
       const frame = await rect(page.locator('[data-proto-frame]').first());
-      const button = await rect(page.locator('[data-proto-launch]').first());
+      // A button that loads the embed, or (Figma Make) a link that opens it in Figma.
+      const button = await rect(page.locator('.proto .btn--lg').first());
       expect(button.top).toBeGreaterThanOrEqual(frame.bottom);
     });
   }
@@ -247,7 +249,8 @@ test.describe('the launch button over a large still (1280)', () => {
     test(`${p.id}: the launch card floats over the still`, async ({ page }) => {
       await page.goto(`/projects/${p.id}/`);
       const frame = await rect(page.locator('[data-proto-frame]').first());
-      const button = await rect(page.locator('[data-proto-launch]').first());
+      // A button that loads the embed, or (Figma Make) a link that opens it in Figma.
+      const button = await rect(page.locator('.proto .btn--lg').first());
       expect(button.top).toBeGreaterThan(frame.top);
       expect(button.bottom).toBeLessThan(frame.bottom);
     });

@@ -1,47 +1,32 @@
 ---
 // Work filters as plain links to pre-rendered pages: shareable, no JavaScript,
 // and the current one is marked with aria-current. The pills choose the kind of
-// work, the quieter "Made with" line a tool; one view is current across both.
-// Each chip and the current chip's pill carry view-transition names, so moving
-// between the filtered pages slides the pill from one chip to the next.
-import { DISCIPLINES, TOOL_LABELS, type Discipline, type Tool } from '../../lib/content-schema';
+// work. Each chip and the current chip's pill carry view-transition names, so
+// moving between the filtered pages slides the pill from one chip to the next.
+import { DISCIPLINES, type Discipline } from '../../lib/content-schema';
 import type { WorkFilter } from '../../lib/pages';
 
 interface Props {
   current: WorkFilter;
   counts: Partial<Record<'all' | Discipline, number>>;
   labels: Record<Discipline, string>;
-  /** The tools in use, in display order (toolCounts in lib/project-order.ts). */
-  tools: { tool: Tool; count: number }[];
   /** How many photographs there are: Photography is one of the kinds of work, on a page of its own. */
   photos?: number;
 }
-const { current, counts, labels, tools, photos = 0 } = Astro.props;
+const { current, counts, labels, photos = 0 } = Astro.props;
 
-type Chip = { key: WorkFilter | 'photography'; label: string; href: string; count?: number };
+type Chip = { key: WorkFilter | 'photography'; label: string; href: string };
 // A kind with no work yet gets no chip, so a filter never leads to an empty page.
 const kinds: Chip[] = [
-  { key: 'all', label: 'All', href: '/projects/', count: counts.all },
+  { key: 'all', label: 'All', href: '/projects/' },
   ...DISCIPLINES.filter((d) => (counts[d] ?? 0) > 0 || d === current).map((d) => ({
     key: d,
     label: labels[d],
     href: `/projects/${d}/`,
-    count: counts[d],
   })),
-  ...(photos > 0 ? [{ key: 'photography' as const, label: 'Photography', href: '/photography/', count: photos }] : []),
+  ...(photos > 0 ? [{ key: 'photography' as const, label: 'Photography', href: '/photography/' }] : []),
 ];
-const made: Chip[] = tools.map(({ tool, count }) => ({
-  key: tool,
-  label: TOOL_LABELS[tool],
-  href: `/projects/tools/${tool}/`,
-  count,
-}));
-// One tool alone is no choice, unless it is the page being shown.
-const showTools = made.length > 1 || made.some((chip) => chip.key === current);
-const rows = [
-  { name: 'kinds', chips: kinds },
-  ...(showTools ? [{ name: 'tools', chips: made, label: 'Made with' }] : []),
-] as { name: string; chips: Chip[]; label?: string }[];
+const rows = [{ name: 'kinds', chips: kinds }] as { name: string; chips: Chip[]; label?: string }[];
 ---
 <nav class="filter-chips" aria-label="Filter work" data-filter-chips>
   {
@@ -60,7 +45,6 @@ const rows = [
                 >
                   {chip.key === current && <span class="chip__indicator" aria-hidden="true" />}
                   {chip.label}
-                  {chip.count !== undefined && <span class="chip__count">{chip.count}</span>}
                 </a>
               </li>{' '}
             </>
@@ -138,57 +122,6 @@ const rows = [
     inset: 0;
     z-index: -1;
     background: var(--espresso);
-  }
-
-  /* "Made with": quieter than the pills, plain text until pointed at or chosen. */
-  .filter-chips__row--tools {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3xs) var(--space-2xs);
-  }
-
-  .filter-chips__label {
-    flex: none;
-    font-size: var(--text-ui);
-    color: var(--color-text-muted);
-  }
-
-  /* A run of chips set as text, so its lines balance (never a lone tool on the
-     last line); the spaces between them are the gaps. */
-  .filter-chips__row--tools ul {
-    min-width: 0;
-    text-wrap: balance;
-    word-spacing: var(--space-3xs);
-  }
-
-  .filter-chips__row--tools li {
-    display: inline;
-  }
-
-  .filter-chips .chip--quiet {
-    min-height: 2.25rem;
-    padding-inline: 0.75em;
-    font-weight: var(--weight-regular);
-    word-spacing: normal;
-    white-space: nowrap;
-  }
-
-  /* Written around the current and hover states: unlayered, this would beat
-     the .chip rules for both. */
-  .filter-chips .chip--quiet:not([aria-current], :hover, :focus-visible) {
-    border-color: transparent;
-  }
-
-  /* On phones the label sits above the tools, and the first tool's text lines
-     up with it. */
-  @container (width < 30rem) {
-    .filter-chips__row--tools {
-      display: grid;
-    }
-
-    .filter-chips__row--tools ul {
-      margin-inline-start: -0.75em;
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

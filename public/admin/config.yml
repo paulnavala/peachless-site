@@ -187,12 +187,6 @@ collections:
             choose_url: false
             required: false
             hint: For a logo whose cover is in the peachless colours. People see its own colours when they hover over it or reach it with the keyboard.
-          - name: zoom
-            label: Larger picture for the magnifier
-            widget: image
-            choose_url: false
-            required: false
-            hint: For a poster. A big version of the cover (at least twice its size). On the project page, a round magnifier shows it up close wherever the pointer is.
           - name: originalPanel
             label: Background behind the original colours
             widget: select
@@ -297,6 +291,12 @@ collections:
                   - { label: Text width, value: inline }
                   - { label: Wide, value: wide }
                   - { label: Full width (edge to edge), value: full }
+              - name: loupe
+                label: Magnifier
+                widget: boolean
+                default: false
+                required: false
+                hint: For a poster or a detailed illustration. A round magnifier shows the image up close wherever the pointer is. Upload a big image (at least 2500 px wide).
           - name: gallery
             label: Gallery
             description: Two to twelve images in a grid — screens, details, sketches.

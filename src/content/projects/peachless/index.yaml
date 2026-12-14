@@ -53,13 +53,13 @@ blocks:
     heading: Read the brand book
     pages:
       - title: Cover
-        image: guide-01-cover.svg
+        image: guide-01-cover.webp
       - title: Index
-        image: guide-02-index.svg
+        image: guide-02-index.webp
       - title: About
-        image: guide-03-about.svg
+        image: guide-03-about.webp
       - title: Logo concept
-        image: guide-04-logo-concept.svg
+        image: guide-04-logo-concept.webp
       - title: Full logotype
         image: guide-05-full-logotype.svg
       - title: Construction
@@ -69,7 +69,7 @@ blocks:
       - title: Typography
         image: guide-08-typography.svg
       - title: Colour system
-        image: guide-09-colour-system.svg
+        image: guide-09-colour-system.webp
       - title: Thank you
         image: guide-10-thank-you.svg
   - type: quote

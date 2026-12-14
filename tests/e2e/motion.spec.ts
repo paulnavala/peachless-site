@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import { publishedProjects } from './content';
+import { embeddablePrototype, publishedProjects } from './content';
 import { waitForIsland } from './utils';
 
 // Motion that answers the visitor (v2.2): overlays fade in and out while their
@@ -7,7 +7,7 @@ import { waitForIsland } from './utils';
 // fade in as they arrive — and none of it moves for visitors who ask for less.
 
 const guidelines = publishedProjects().find((p) => p.data.blocks.some((b) => b.type === 'guidelines'));
-const prototype = publishedProjects().find((p) => p.data.blocks.some((b) => b.type === 'prototype'));
+const prototype = embeddablePrototype();
 
 const running = (page: import('@playwright/test').Page) =>
   page.evaluate(() =>
@@ -35,7 +35,7 @@ test.describe('overlays', () => {
 
   test('a prototype fades in once it has loaded, and its loading card goes', async ({ page }) => {
     test.skip(!prototype, 'no published project has a prototype block');
-    await page.route('https://www.figma.com/**', (route) =>
+    await page.route(/^https:\/\/(www|embed)\.figma\.com\//, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title>' })
     );
     await page.goto(`/projects/${prototype!.id}/`);

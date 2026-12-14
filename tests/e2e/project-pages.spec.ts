@@ -50,7 +50,7 @@ test.describe('project pages', () => {
           await expect(page.locator(`.gallery-block--${block.frame} .device--${block.frame}`)).toHaveCount(block.images.length);
         }
         if (block.type === 'prototype' && block.frame && block.frame !== 'none') {
-          await expect(page.locator(`[data-prototype].proto--${block.frame} .device--${block.frame}`)).toHaveCount(1);
+          await expect(page.locator(`.proto.proto--${block.frame} .device--${block.frame}`)).toHaveCount(1);
         }
       }
     });

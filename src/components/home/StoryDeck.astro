@@ -4,6 +4,7 @@
 import type { Project } from '../../lib/content';
 import { disciplineList } from '../../lib/content-schema';
 import { hasPrototype } from '../../lib/project-order';
+import { shownCover } from '../../lib/cover';
 import Media from '../ui/Media.astro';
 import Icon from '../ui/Icon.astro';
 
@@ -19,7 +20,8 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 <ol class="deck" role="list">
   {
     projects.map((project, i) => {
-      const { title, disciplines, year, cover } = project.data;
+      const { title, disciplines, year } = project.data;
+      const cover = shownCover(project.data.cover, title);
       return (
         <li class="deck__item" {...(aboveFold && i === 0 ? {} : { 'data-reveal': '', style: { '--reveal-index': i } })}>
           <article class="deck-card card" data-testid="work-card">

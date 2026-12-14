@@ -3,6 +3,7 @@ import type { Project } from '../../lib/content';
 import { disciplineList } from '../../lib/content-schema';
 import { hasPrototype } from '../../lib/project-order';
 import { projectTheme } from '../../lib/project-theme';
+import { shownCover } from '../../lib/cover';
 import Media from '../ui/Media.astro';
 import Icon from '../ui/Icon.astro';
 
@@ -16,7 +17,8 @@ interface Props {
   tile?: boolean;
 }
 const { project, headingLevel = 2, sizes = '(min-width: 64em) 38rem, (min-width: 36em) 50vw, 100vw', priority = false, tile = false } = Astro.props;
-const { title, summary, disciplines, year, cover, accent } = project.data;
+const { title, summary, disciplines, year, accent } = project.data;
+const cover = shownCover(project.data.cover, title);
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <article class:list={['project-card card', { 'project-card--tile': tile }]} data-testid="work-card" style={projectTheme(accent)}>
@@ -31,14 +33,6 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
     <div class="project-card__drift" data-scroll={!tile && cover.fit === 'contain' ? 'drift' : undefined}>
       <Media image={cover.image} alt="" sizes={sizes} fit={cover.fit} priority={priority} />
     </div>
-    {/* A logo in the peachless colours shows its own colours on hover and focus. */}
-    {
-      cover.original && (
-        <div class="project-card__original" data-panel={cover.originalPanel}>
-          <Media image={cover.original} alt="" sizes={sizes} fit={cover.fit} />
-        </div>
-      )
-    }
   </div>
   <div class="project-card__body">
     {
@@ -78,22 +72,6 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
     --ratio: 4 / 3;
     --panel-pad: 16%;
     box-shadow: var(--shadow-sm);
-  }
-
-  .project-card__original {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-  }
-
-  .project-card:is(:hover, :focus-within) .project-card__original {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .project-card__original {
-      transition: opacity var(--duration-slow) var(--ease-out);
-    }
   }
 
   /* Scroll effects move this wrapper (a logo floats in its panel; a photo

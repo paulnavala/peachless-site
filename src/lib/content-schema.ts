@@ -139,6 +139,9 @@ export const blockSchema = <T extends z.ZodType>(image: () => T) =>
       alt: req(200),
       caption: opt(200),
       size: z.enum(['inline', 'wide', 'full']).default('wide'),
+      // A poster can be looked at up close: a round magnifier shows the
+      // image at full size wherever the pointer is.
+      loupe: z.boolean().default(false),
     }),
     z.object({
       type: z.literal('gallery'),
@@ -206,9 +209,6 @@ export const projectSchema = <T extends z.ZodType>(image: () => T) =>
       // hover and focus, on a background of their own.
       original: image().optional(),
       originalPanel: z.enum(PANELS).default('accent'),
-      // A poster can be looked at up close: a larger picture, seen through a
-      // round magnifier when the pointer is over the cover on its page.
-      zoom: image().optional(),
     }),
     accent: z.string().regex(HEX_RE).optional(),
     featured: z.boolean().default(false),

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { TOOLS } from '../../src/lib/content-schema';
 import { nextProject, published, toolCounts } from '../../src/lib/project-order';
+import { figmaEmbed } from '../../src/lib/figma';
 
 /**
  * Specs read their expectations from the content files instead of hardcoding
@@ -113,3 +114,17 @@ export const allRoutes = () => [
 
 /** A heading as it reads on the page: words between *stars* are set in italics, the stars dropped. */
 export const plain = (text: string) => text.replace(/\*/g, '');
+
+/** The first published project whose prototype block can be embedded (not a Figma Make file). */
+export function embeddablePrototype() {
+  return publishedProjects().find((p) =>
+    p.data.blocks.some((b) => b.type === 'prototype' && figmaEmbed(String((b as { url?: string }).url ?? '')))
+  );
+}
+
+/** The first published project whose prototype block links out to Figma instead. */
+export function linkedPrototype() {
+  return publishedProjects().find((p) =>
+    p.data.blocks.some((b) => b.type === 'prototype' && !figmaEmbed(String((b as { url?: string }).url ?? '')))
+  );
+}
