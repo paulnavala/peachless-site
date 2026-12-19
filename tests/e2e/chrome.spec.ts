@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import { publishedProjects, site, storyProjects, toolRoutes } from './content';
+import { disciplineRoutes, site, storyProjects, toolRoutes } from './content';
 
 const settings = site();
 
@@ -103,9 +103,8 @@ test.describe('site chrome', () => {
       '/contact/',
       '/photography/',
       '/projects/',
-      '/projects/uiux/',
-      '/projects/graphic-design/',
       '/projects/logo-design/',
+      ...disciplineRoutes(),
       ...toolRoutes(),
       ...storyProjects().map((p) => `/projects/${p.id}/`),
     ]) {
