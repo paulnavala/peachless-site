@@ -507,6 +507,25 @@ test.describe('case studies', () => {
     await expect.poll(lead).toBe(`block-${second}`);
   });
 
+  test('a deleted block comes back with Undo, even after a look at another page', async ({ page }) => {
+    const project = projects.find((p) => p.data.blocks.some((b) => b.type === 'gallery'));
+    test.skip(!project, 'no case study with a gallery');
+    await openBuilder(page);
+    await openPage(page, project!.data.title);
+    const story = () => inFrame(page, (doc) => [...doc.querySelectorAll('.story > [data-section]')].map((el) => el.outerHTML.replace(/\s+/g, ' ')));
+    const built = await story();
+    await page.getByRole('tab', { name: 'Layers' }).click();
+    await page.locator('.layer__name').nth(project!.data.blocks.findIndex((b) => b.type === 'gallery')).click();
+    await page.getByRole('toolbar').getByRole('button', { name: 'Delete' }).click();
+    await expect.poll(async () => (await story()).length).toBe(built.length - 1);
+
+    await openPage(page, 'About');
+    await openPage(page, project!.data.title);
+    await expect.poll(async () => (await story()).length).toBe(built.length - 1);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(story).toEqual(built);
+  });
+
   test('adds a text block from nothing', async ({ page }) => {
     await openBuilder(page);
     await openPage(page, withText.data.title);

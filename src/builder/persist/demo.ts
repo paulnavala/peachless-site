@@ -7,6 +7,7 @@
 import { MESSAGES } from './auth';
 import {
   BackendError,
+  BUILT_FILES,
   type Backend,
   type DraftInfo,
   type DraftStatus,
@@ -16,8 +17,6 @@ import {
   type RepoFile,
   type RepoSnapshot,
 } from './types';
-
-const SITE_FILE = '/admin/builder/site.json';
 
 const NOT_LIVE = 'This is a demo, so nothing here can go live. Your changes stay in this tab until you close it.';
 
@@ -52,8 +51,8 @@ export class DemoBackend implements Backend {
   private async readSite(): Promise<NonNullable<DemoBackend['original']>> {
     let site: SiteFile;
     try {
-      const response = await this.send(SITE_FILE);
-      if (!response.ok) throw new Error(`${SITE_FILE}: ${response.status}`);
+      const response = await this.send(BUILT_FILES);
+      if (!response.ok) throw new Error(`${BUILT_FILES}: ${response.status}`);
       site = (await response.json()) as SiteFile;
     } catch (error) {
       throw new BackendError('network', 'Couldn’t load the demo. Reload the page to try again.', String(error));

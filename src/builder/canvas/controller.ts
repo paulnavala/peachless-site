@@ -8,7 +8,7 @@
 import { reactive, watch } from 'vue';
 import { DEVICES, page, pageUrl, state, type RawSection, type Selection } from '../store';
 import { tracksFrom, type Track } from '../grid/layout';
-import { createFrame, openPage, pageExists } from './frame';
+import { builtBlocks, createFrame, openPage, pageExists } from './frame';
 import { reconcile, stampBlocks } from './reconcile';
 
 const MIN_FRAME_HEIGHT = 640;
@@ -182,14 +182,16 @@ async function loadPage(id: string): Promise<void> {
   if (!frames) return;
   view.error = '';
   const url = pageUrl(id);
+  const entry = state.pages[id];
   const next = createFrame('The page you’re editing');
   next.className = 'canvas__incoming';
   placeFrame(next);
   frames.append(next);
   incoming = next;
   try {
+    const built = entry?.raw.story ? builtBlocks(entry.path) : null;
     const nextDoc = await openPage(next, (await pageExists(url)) ? url : SHELL);
-    if (page.value?.raw.story) stampBlocks(nextDoc, page.value.raw);
+    if (built) stampBlocks(nextDoc, (await built) ?? entry.raw.sections);
     // Fonts and images settle the page's height after it first loads.
     await fontsSettled(nextDoc);
 

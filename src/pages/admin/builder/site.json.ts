@@ -1,7 +1,8 @@
 /**
  * The site's editable files, as they were at build time. The builder's demo mode
  * works from this on hosts where sign-in isn't possible, and specs read it to
- * check the canvas against the build. Signed in, it reads GitHub instead.
+ * check the canvas against the build. Signed in, it reads GitHub instead, and uses
+ * this to tell which of a case study's blocks are on the built page.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

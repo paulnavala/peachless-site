@@ -15,6 +15,9 @@ export const DRAFT_BRANCH = 'builder/draft';
 /** Cloudflare's branch alias turns the slash into a dash. */
 export const DRAFT_PREVIEW_URL = 'https://builder-draft.peachless.pages.dev';
 
+/** The site's files as they were when this site was built, beside the builder. */
+export const BUILT_FILES = '/admin/builder/site.json';
+
 /** Check runs on a commit. Cloudflare's result is a check run, not a commit status. */
 export const PREVIEW_CHECK = 'Cloudflare Pages';
 export const TEST_CHECK = 'build-test';

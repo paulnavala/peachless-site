@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeObject, mergePage, same } from '../../src/builder/persist/merge';
+import { idsFrom, mergeObject, mergePage, pairBlocks, same } from '../../src/builder/persist/merge';
 
 /**
  * When main moved under a draft. `base` is where the draft started, `ours` is the
@@ -331,6 +331,60 @@ describe('mergeObject', () => {
       const { conflicts } = mergeObject(nested('old'), nested('ours'), nested('theirs'));
       expect(conflicts.map(({ path }) => path)).toEqual(['group.blocks']);
     });
+  });
+});
+
+describe('two versions of a case study', () => {
+  const text = (heading: string, body = `About ${heading}`) => ({ type: 'text', heading, body });
+  const gallery = (heading: string, ...images: string[]) => ({ type: 'gallery', heading, images: images.map((image) => ({ image, alt: image })) });
+  const [idea, approach, screens] = [text('The idea'), text('The approach'), gallery('The screens', 'one.webp', 'two.webp')];
+  const earlier = [idea, approach, screens];
+  /** For each later block, the earlier one it was paired with. */
+  const found = (later: Record<string, unknown>[], nearest = false) => {
+    const pairs = pairBlocks(earlier, later, nearest);
+    return later.map((block) => pairs.get(block));
+  };
+
+  it('pairs blocks by what’s in them, wherever they are', () => {
+    expect(found([gallery('The screens', 'one.webp', 'two.webp'), text('The approach'), text('The idea')])).toEqual([screens, approach, idea]);
+  });
+
+  it('knows a gallery by its pictures and a text by the words it kept', () => {
+    expect(found([gallery('New heading', 'one.webp', 'two.webp'), text('New heading', approach.body), text('The idea', 'New words')])).toEqual([screens, approach, idea]);
+  });
+
+  it('doesn’t take one quote for another because the same person said both', () => {
+    const quote = (words: string) => ({ type: 'quote', quote: words, attribution: 'A client' });
+    expect(pairBlocks([quote('One thing')], [quote('Another')]).size).toBe(0);
+  });
+
+  it('takes the certain pair before a likely one', () => {
+    const twins = [gallery('Before', 'one.webp'), gallery('After', 'one.webp')];
+    const later = [gallery('After', 'one.webp'), gallery('Before', 'one.webp')];
+    const pairs = pairBlocks(twins, later);
+    expect(later.map((block) => pairs.get(block))).toEqual([twins[1], twins[0]]);
+  });
+
+  it('doesn’t guess, unless the nearest will do', () => {
+    const later = [text('Something else'), gallery('The screens', 'three.webp')];
+    expect(found(later)).toEqual([undefined, undefined]);
+    expect(found(later, true)).toEqual([idea, screens]);
+  });
+
+  it('hands the ids on, and gives new blocks their own', () => {
+    const known = earlier.map((block, i) => ({ ...block, id: `block-${i}` }));
+    const later = [screens, text('New'), text('Newer'), idea].map((block, i) => ({ ...block, id: `block-${i}` }));
+    const named = idsFrom(known, later).map(({ id }) => id);
+    expect([named[0], named[3]]).toEqual(['block-2', 'block-0']);
+    expect(new Set([...named, 'block-1']).size).toBe(5);
+  });
+
+  it('keeps ours whole, and says so, when a block was moved on the other side', () => {
+    const project = (...blocks: unknown[]) => ({ title: 'A', blocks });
+    const ours = [idea, text('Our heading', approach.body), screens];
+    const { merged, conflicts } = mergeObject(project(...earlier), project(...ours), project(idea, screens, approach));
+    expect(merged.blocks).toEqual(ours);
+    expect(conflicts.map(({ path }) => path)).toEqual(['blocks']);
   });
 });
 

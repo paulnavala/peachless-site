@@ -13,6 +13,7 @@ import { itemHtml, planGrid } from '../../lib/grid-plan';
 import { renderInline, renderMarkdown } from '../../lib/markdown';
 import { definitionOf, type FieldDef } from '../../lib/section-catalogue';
 import { glueDashes } from '../../lib/typography';
+import { pairBlocks } from '../persist/merge';
 import type { RawPage, RawSection } from '../store';
 import { getPath } from '../store';
 
@@ -33,6 +34,9 @@ const parkedIn = (doc: Document) => {
   if (!parked.has(doc)) parked.set(doc, new Map());
   return parked.get(doc)!;
 };
+
+/** A built case study's blocks that stand for none of the working copy's yet, by what each was built from. */
+const unclaimed = new WeakMap<Document, Map<Record<string, unknown>, Element>>();
 
 const isEmpty = (value: unknown) => value === undefined || value === null || value === '';
 
@@ -261,20 +265,29 @@ function adopt(el: Element, section: RawSection): void {
 }
 
 /**
- * Names a case study's blocks. Their files give them no ids, so each is known by
- * its place in the file, which is also its place in the built page.
+ * Notes what each block of a built case study was built from. The working copy may
+ * have moved, changed or deleted some since, so its blocks then claim their own.
  */
-export function stampBlocks(doc: Document, page: RawPage): void {
-  const files = page.sections.filter((s) => /^block-\d+$/.test(s.id));
+export function stampBlocks(doc: Document, built: readonly Record<string, unknown>[]): void {
   const story = doc.querySelector('.story');
   if (!story) return;
   // A block can leave its script or dialog beside it, so count only the blocks.
   const blocks = [...story.children].filter((el) => !['SCRIPT', 'STYLE', 'DIALOG', 'TEMPLATE'].includes(el.tagName));
-  blocks.forEach((el, i) => {
-    el.setAttribute('data-section', `block-${i}`);
-    const section = files.find((s) => s.id === `block-${i}`);
-    if (section) el.setAttribute('data-section-type', section.type);
-  });
+  blocks.forEach((el, i) => el.setAttribute('data-section', `built-${i}`));
+  unclaimed.set(doc, new Map(built.slice(0, blocks.length).map((block, i) => [block, blocks[i]])));
+}
+
+/** Finds the built blocks these stand for. Where the admin has changed the pictures since, the nearest will do. */
+function claimBlocks(doc: Document, sections: RawSection[]): void {
+  const free = unclaimed.get(doc);
+  if (!free?.size) return;
+  for (const [section, block] of pairBlocks([...free.keys()], sections, true)) {
+    const el = free.get(block)!;
+    free.delete(block);
+    el.setAttribute('data-section', section.id);
+    el.setAttribute('data-section-type', section.type);
+    parkedIn(doc).set(section.id, el);
+  }
 }
 
 /** The story's first text block opens in the serif, wherever it has moved to. */
@@ -291,6 +304,7 @@ export function reconcile(doc: Document, page: RawPage, ctx: ReconcileContext): 
   const placed = [...main.children].filter((el) => el.hasAttribute('data-section'));
   const byId = new Map(placed.map((el) => [el.getAttribute('data-section')!, el]));
   const order: Element[] = [];
+  if (page.story) claimBlocks(doc, visible.filter((s) => !byId.has(s.id) && !store.has(s.id)));
 
   visible.forEach((section, i) => {
     const fresh = () => {
