@@ -1,41 +1,34 @@
 ---
 // Work filters as plain links to pre-rendered pages: shareable, no JavaScript,
 // and the current one is marked with aria-current. The pills choose the kind of
-// work, the quieter "Made with" line a tool; one view is current across both.
-// Each chip and the current chip's pill carry view-transition names, so moving
-// between the filtered pages slides the pill from one chip to the next.
-import { TOOL_LABELS, type Discipline, type Tool } from '../../lib/content-schema';
+// work. Each chip and the current chip's pill carry view-transition names, so
+// moving between the filtered pages slides the pill from one chip to the next.
+import { DISCIPLINES, type Discipline } from '../../lib/content-schema';
 import type { WorkFilter } from '../../lib/pages';
 
 interface Props {
   current: WorkFilter;
   counts: Partial<Record<'all' | Discipline, number>>;
-  labels: { graphicDesign: string; uiux: string };
-  /** The tools in use, in display order (toolCounts in lib/project-order.ts). */
-  tools: { tool: Tool; count: number }[];
+  labels: Record<Discipline, string>;
+  /** How many photographs there are: Photography is one of the kinds of work, on a page of its own. */
+  photos?: number;
 }
-const { current, counts, labels, tools } = Astro.props;
+const { current, counts, labels, photos = 0 } = Astro.props;
 
-type Chip = { key: WorkFilter; label: string; href: string; count?: number };
+type Chip = { key: WorkFilter | 'photography'; label: string; href: string };
+// A kind with no work yet gets no chip, so a filter never leads to an empty page.
 const kinds: Chip[] = [
-  { key: 'all', label: 'All', href: '/projects/', count: counts.all },
-  { key: 'uiux', label: labels.uiux, href: '/projects/uiux/', count: counts.uiux },
-  { key: 'graphic-design', label: labels.graphicDesign, href: '/projects/graphic-design/', count: counts['graphic-design'] },
+  { key: 'all', label: 'All', href: '/projects/' },
+  ...DISCIPLINES.filter((d) => (counts[d] ?? 0) > 0 || d === current).map((d) => ({
+    key: d,
+    label: labels[d],
+    href: `/projects/${d}/`,
+  })),
+  ...(photos > 0 ? [{ key: 'photography' as const, label: 'Photography', href: '/photography/' }] : []),
 ];
-const made: Chip[] = tools.map(({ tool, count }) => ({
-  key: tool,
-  label: TOOL_LABELS[tool],
-  href: `/projects/tools/${tool}/`,
-  count,
-}));
-// One tool alone is no choice, unless it is the page being shown.
-const showTools = made.length > 1 || made.some((chip) => chip.key === current);
-const rows = [
-  { name: 'kinds', chips: kinds },
-  ...(showTools ? [{ name: 'tools', chips: made, label: 'Made with' }] : []),
-] as { name: string; chips: Chip[]; label?: string }[];
+const rows = [{ name: 'kinds', chips: kinds }] as { name: string; chips: Chip[]; label?: string }[];
 ---
-<nav class="filter-chips" aria-label="Filter work">
+<nav class="filter-chips" aria-label="Filter work" data-filter-chips>
   {
     rows.map(({ name, chips, label }) => (
       <div class={`filter-chips__row filter-chips__row--${name}`}>
@@ -52,7 +45,6 @@ const rows = [
                 >
                   {chip.key === current && <span class="chip__indicator" aria-hidden="true" />}
                   {chip.label}
-                  {chip.count !== undefined && <span class="chip__count">{chip.count}</span>}
                 </a>
               </li>{' '}
             </>
@@ -63,11 +55,27 @@ const rows = [
   }
 </nav>
 
+<script>
+  for (const row of document.querySelectorAll<HTMLElement>('[data-filter-chips] .filter-chips__row--kinds ul')) {
+    const current = row.querySelector<HTMLElement>('[aria-current]');
+    if (!current || row.scrollWidth <= row.clientWidth) continue;
+    const box = current.getBoundingClientRect();
+    row.scrollLeft += box.left - row.getBoundingClientRect().left - (row.clientWidth - box.width) / 2;
+  }
+</script>
+
 <style>
+  /* min-width: 0 all the way down, so a sliding row never widens the page. */
   .filter-chips {
     container-type: inline-size;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .filter-chips__row {
+    min-width: 0;
   }
 
   .filter-chips ul {
@@ -75,35 +83,26 @@ const rows = [
     --cluster-gap: var(--space-2xs);
   }
 
-  /* On phones, tighter pills keep the three on one line. */
-  @container (width < 24rem) {
+  /* On phones the kinds are one row that slides sideways, rather than a stack
+     that leaves one pill alone at the end. The current one is scrolled into view. */
+  @container (width < 40rem) {
     .filter-chips__row--kinds ul {
-      --cluster-gap: var(--space-3xs);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-block: var(--space-3xs);
+      padding-inline-end: var(--space-l);
+      -webkit-mask-image: linear-gradient(90deg, var(--ink-black) calc(100% - var(--space-l)), transparent);
+      mask-image: linear-gradient(90deg, var(--ink-black) calc(100% - var(--space-l)), transparent);
     }
 
-    .filter-chips__row--kinds .chip {
-      padding-inline: 0.8em;
-    }
-  }
-
-  /* Too narrow even so: All sits above the other two (never one pill alone at
-     the end), each as wide as its column, so the block reads even. */
-  @container (width < 19.5rem) {
-    .filter-chips__row--kinds ul {
-      display: grid;
-      grid-template-columns: repeat(2, max-content);
+    .filter-chips__row--kinds ul::-webkit-scrollbar {
+      display: none;
     }
 
     .filter-chips__row--kinds li {
-      display: grid;
-    }
-
-    .filter-chips__row--kinds li:first-child {
-      grid-column: 1 / -1;
-    }
-
-    .filter-chips__row--kinds .chip {
-      justify-content: center;
+      flex: none;
     }
   }
 
@@ -123,57 +122,6 @@ const rows = [
     inset: 0;
     z-index: -1;
     background: var(--espresso);
-  }
-
-  /* "Made with": quieter than the pills, plain text until pointed at or chosen. */
-  .filter-chips__row--tools {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3xs) var(--space-2xs);
-  }
-
-  .filter-chips__label {
-    flex: none;
-    font-size: var(--text-ui);
-    color: var(--color-text-muted);
-  }
-
-  /* A run of chips set as text, so its lines balance (never a lone tool on the
-     last line); the spaces between them are the gaps. */
-  .filter-chips__row--tools ul {
-    min-width: 0;
-    text-wrap: balance;
-    word-spacing: var(--space-3xs);
-  }
-
-  .filter-chips__row--tools li {
-    display: inline;
-  }
-
-  .filter-chips .chip--quiet {
-    min-height: 2.25rem;
-    padding-inline: 0.75em;
-    font-weight: var(--weight-regular);
-    word-spacing: normal;
-    white-space: nowrap;
-  }
-
-  /* Written around the current and hover states: unlayered, this would beat
-     the .chip rules for both. */
-  .filter-chips .chip--quiet:not([aria-current], :hover, :focus-visible) {
-    border-color: transparent;
-  }
-
-  /* On phones the label sits above the tools, and the first tool's text lines
-     up with it. */
-  @container (width < 30rem) {
-    .filter-chips__row--tools {
-      display: grid;
-    }
-
-    .filter-chips__row--tools ul {
-      margin-inline-start: -0.75em;
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

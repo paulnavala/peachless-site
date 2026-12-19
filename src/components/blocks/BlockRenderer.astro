@@ -35,7 +35,7 @@ const lead = blocks.findIndex((b) => b.type === 'text');
         case 'text':
           return <TextBlock id={id} heading={block.heading} body={block.body} lead={i === lead} />;
         case 'image':
-          return <ImageBlock image={block.image} alt={block.alt} caption={block.caption} size={block.size} />;
+          return <ImageBlock image={block.image} alt={block.alt} caption={block.caption} size={block.size} loupe={block.loupe} />;
         case 'gallery':
           return <GalleryBlock id={id} heading={block.heading} images={block.images} frame={block.frame} />;
         case 'quote':

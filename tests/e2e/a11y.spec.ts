@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { allRoutes, publishedProjects } from './content';
+import { allRoutes, embeddablePrototype, publishedProjects } from './content';
 import { waitForIsland } from './utils';
 
 // WCAG 2.2 AA, as automated checks can see it. Third-party iframes (Figma) are
@@ -59,9 +59,9 @@ test.describe('accessibility of open overlays', () => {
   });
 
   test('prototype dialog', async ({ page }) => {
-    const project = publishedProjects().find((p) => p.data.blocks.some((b) => b.type === 'prototype'));
+    const project = embeddablePrototype();
     test.skip(!project, 'no prototype block');
-    await page.route('https://www.figma.com/**', (route) =>
+    await page.route(/^https:\/\/(www|embed)\.figma\.com\//, (route) =>
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title>' })
     );
     await page.goto(`/projects/${project!.id}/`);

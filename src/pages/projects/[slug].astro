@@ -7,14 +7,15 @@ import BlockRenderer from '../../components/blocks/BlockRenderer.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import ArrowLink from '../../components/ui/ArrowLink.astro';
 import { getPublishedProjects, getSingleton } from '../../lib/content';
-import { nextProject } from '../../lib/project-order';
+import { hasOwnPage, nextProject } from '../../lib/project-order';
 import { projectTheme } from '../../lib/project-theme';
 import { storyChapters, TOC_MIN_CHAPTERS } from '../../lib/chapters';
 import { projectLd } from '../../lib/structured-data';
 
 export async function getStaticPaths() {
-  // Published projects only: a hidden project gets no page at all.
-  const projects = await getPublishedProjects();
+  // Published projects only: a hidden project gets no page at all, and a
+  // logo shown as a small tile is complete on the Work page.
+  const projects = (await getPublishedProjects()).filter(hasOwnPage);
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project, next: nextProject(projects, project.id) },

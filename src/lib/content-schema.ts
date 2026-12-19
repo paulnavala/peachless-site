@@ -9,36 +9,64 @@ import { z } from 'astro/zod';
 // Schemas with images take Astro's `image()` helper (tests pass a string stub).
 // They are generic over its return type so ImageMetadata survives inference.
 
-// The order is the site's: UI/UX leads wherever disciplines are listed.
-export const DISCIPLINES = ['uiux', 'graphic-design'] as const;
+// The order is the site's: the kinds of work read in this order wherever they
+// are listed, as on the home page. Each value is also its Work page's address
+// (/projects/<value>/), so a new kind needs a page in src/pages/projects/.
+export const DISCIPLINES = ['graphic-design', 'posters', 'invitations', 'uiux', 'ai-visuals'] as const;
 export type Discipline = (typeof DISCIPLINES)[number];
 export const DISCIPLINE_LABELS: Record<Discipline, string> = {
-  'graphic-design': 'Graphic design',
-  uiux: 'UI/UX',
+  'graphic-design': 'Brand identity & logos',
+  posters: 'Posters & illustration',
+  invitations: 'Invitations',
+  uiux: 'UI/UX design',
+  'ai-visuals': 'AI visuals & social',
 };
+/** Where each kind's name and line live in src/content/site/disciplines.yaml. */
+export const DISCIPLINE_COPY_KEYS = {
+  'graphic-design': 'graphicDesign',
+  posters: 'posters',
+  invitations: 'invitations',
+  uiux: 'uiux',
+  'ai-visuals': 'aiVisuals',
+} as const satisfies Record<Discipline, string>;
 
 /** A project's disciplines in the site's order, whatever order its file lists them in. */
 export const sortDisciplines = (disciplines: readonly Discipline[]): Discipline[] =>
   DISCIPLINES.filter((d) => disciplines.includes(d));
 
-/** Disciplines as a reader would say them: "UI/UX & Graphic design". */
+/** Disciplines as a reader would say them: "Invitations and UI/UX design". The
+ *  labels carry their own ampersands, so the list is joined with words. */
 export function disciplineList(disciplines: readonly Discipline[]): string {
   const labels = sortDisciplines(disciplines).map((d) => DISCIPLINE_LABELS[d]);
-  return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} & ${labels.at(-1)}` : (labels[0] ?? '');
+  return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : (labels[0] ?? '');
 }
 
 // The order is the "Made with" filter's: interface tools first.
-export const TOOLS = ['figma', 'xd', 'miro', 'illustrator', 'photoshop', 'indesign', 'canva', 'lightroom'] as const;
+/** Every tool Patricia works with, in the order they are shown: interface tools first. */
+export const TOOLS = [
+  'figma',
+  'figma-make',
+  'lovable',
+  'miro',
+  'illustrator',
+  'photoshop',
+  'indesign',
+  'lightroom',
+  'google-flow',
+  'claude',
+] as const;
 export type Tool = (typeof TOOLS)[number];
 export const TOOL_LABELS: Record<Tool, string> = {
-  photoshop: 'Photoshop',
-  illustrator: 'Illustrator',
-  indesign: 'InDesign',
-  canva: 'Canva',
-  xd: 'Adobe XD',
   figma: 'Figma',
+  'figma-make': 'Figma Make',
+  lovable: 'Lovable',
   miro: 'Miro',
+  illustrator: 'Illustrator',
+  photoshop: 'Photoshop',
+  indesign: 'InDesign',
   lightroom: 'Lightroom',
+  'google-flow': 'Google Flow',
+  claude: 'Claude',
 };
 
 /** A project's tools in the site's order, whatever order its file lists them in. */
@@ -56,6 +84,9 @@ export type Frame = (typeof FRAMES)[number];
 /** Folder names a project may not use: they are (or were) static routes. */
 export const RESERVED_PROJECT_IDS = [
   'graphic-design',
+  'posters',
+  'invitations',
+  'ai-visuals',
   'uiux',
   'ui-ux',
   'logo-design',
@@ -108,6 +139,9 @@ export const blockSchema = <T extends z.ZodType>(image: () => T) =>
       alt: req(200),
       caption: opt(200),
       size: z.enum(['inline', 'wide', 'full']).default('wide'),
+      // A poster can be looked at up close: a round magnifier shows the
+      // image at full size wherever the pointer is.
+      loupe: z.boolean().default(false),
     }),
     z.object({
       type: z.literal('gallery'),
@@ -171,6 +205,10 @@ export const projectSchema = <T extends z.ZodType>(image: () => T) =>
       alt: req(200),
       panel: z.enum(PANELS).default('none'),
       fit: z.enum(['cover', 'contain']).default('cover'),
+      // A logo shown in the peachless colours can keep its own colours for
+      // hover and focus, on a background of their own.
+      original: image().optional(),
+      originalPanel: z.enum(PANELS).default('accent'),
     }),
     accent: z.string().regex(HEX_RE).optional(),
     featured: z.boolean().default(false),
@@ -189,6 +227,7 @@ export const photoSchema = <T extends z.ZodType>(image: () => T) =>
     before: image().optional(),
     caption: opt(200),
     location: opt(80),
+    country: opt(60),
     featured: z.boolean().default(false),
     hidden: z.boolean().default(false),
     order: z.number().int().min(0).default(0),
@@ -201,7 +240,10 @@ const disciplineCopy = z.object({ title: req(40), description: req(200) });
 /** What each kind of work is called, on Home and on the Work page's own views. */
 export const disciplinesSchema = z.object({
   graphicDesign: disciplineCopy,
+  posters: disciplineCopy,
+  invitations: disciplineCopy,
   uiux: disciplineCopy,
+  aiVisuals: disciplineCopy,
   photography: disciplineCopy,
 });
 
@@ -376,10 +418,10 @@ export const sectionSchema = <T extends z.ZodType>(image: () => T) => z.discrimi
     lead: z.string().trim().min(1), // markdown
     action: link,
   }),
-  z.object({ ...sectionBase, type: z.literal('deck'), heading: req(120), intro: opt(400), action: link.optional() }),
-  z.object({ ...sectionBase, type: z.literal('disciplines'), heading: req(120), intro: opt(400) }),
-  z.object({ ...sectionBase, type: z.literal('photo-strip'), heading: req(120), intro: opt(400), action: link.optional() }),
-  z.object({ ...sectionBase, type: z.literal('about-teaser'), heading: req(80), body: req(400), linkLabel: req(40) }),
+  z.object({ ...sectionBase, type: z.literal('deck'), eyebrow: opt(40), heading: req(120), intro: opt(400), action: link.optional() }),
+  z.object({ ...sectionBase, type: z.literal('disciplines'), eyebrow: opt(40), heading: req(120), intro: opt(400) }),
+  z.object({ ...sectionBase, type: z.literal('photo-strip'), eyebrow: opt(40), heading: req(120), intro: opt(400), action: link.optional() }),
+  z.object({ ...sectionBase, type: z.literal('about-teaser'), eyebrow: opt(40), heading: req(80), body: req(400), linkLabel: req(40) }),
   z.object({
     ...sectionBase,
     type: z.literal('cta-band'),
@@ -389,6 +431,8 @@ export const sectionSchema = <T extends z.ZodType>(image: () => T) => z.discrimi
     links: z.array(link).max(3).default([]),
     // Work's views each link to the others, which no fixed list can do.
     auto: z.boolean().default(false),
+    // A featured photograph behind the band, darkened so the words stay readable.
+    photo: z.boolean().default(false),
   }),
   z.object({
     ...sectionBase,

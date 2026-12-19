@@ -1,20 +1,104 @@
 ---
-import SectionHeader from '../ui/SectionHeader.astro';
+// "Postcards, place by place": the countries with the most photographs beside
+// three featured photographs, each a postcard that says where it was taken.
 import PhotoStrip from '../home/PhotoStrip.astro';
+import { renderInline } from '../../lib/markdown';
 import type { SectionProps } from '../../lib/pages';
 
 type Props = SectionProps<'photo-strip'>;
 const { section, data, last: _last, aboveFold: _aboveFold, class: className, ...rest } = Astro.props;
-const { id, heading, intro, action } = section;
+const { id, eyebrow, heading, intro, action } = section;
 const titleId = `${id}-title`;
 ---
 {
   data.photos.length > 0 && (
-    <section class:list={['section', className]} aria-labelledby={titleId} {...rest}>
-      <div class="container">
-        <SectionHeader id={titleId} title={heading} lede={intro} action={action && { href: action.link, label: action.label }} />
+    <section class:list={['section photo-band', className]} aria-labelledby={titleId} {...rest}>
+      <div class="container photo-band__inner">
+        <div class="photo-band__text">
+          {eyebrow && <p class="eyebrow" data-field="eyebrow">{eyebrow}</p>}
+          <h2 id={titleId} class="photo-band__title t-h2" data-field="heading" set:html={renderInline(heading)} />
+          {intro && <p class="lede" data-field="intro">{intro}</p>}
+          {data.places.length > 0 && (
+            <ul class="photo-band__places" role="list" aria-label="Photographs by country">
+              {data.places.map((place) => (
+                <li>
+                  <a class="photo-band__place" href={place.href}>
+                    {place.name} · {place.count}
+                    <span class="sr-only"> photographs</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {action && (
+            <a class="btn photo-band__action" href={action.link} data-field="action.label">
+              {action.label}
+            </a>
+          )}
+        </div>
         <PhotoStrip photos={data.photos} />
       </div>
     </section>
   )
 }
+
+<style>
+  /* Warm peach, light where the words are. */
+  .photo-band {
+    background:
+      radial-gradient(60% 80% at 20% 30%, var(--paper), transparent 70%),
+      linear-gradient(160deg, var(--blush), var(--clay));
+  }
+
+  .photo-band__inner {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .photo-band__text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+
+  /* The italic half of the heading takes a line of its own. */
+  .photo-band__title :global(em) {
+    display: block;
+  }
+
+  .photo-band__places {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .photo-band__place {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5em 1.1em;
+    border-radius: var(--radius-pill);
+    background: rgb(var(--linen-rgb) / 0.75);
+    color: var(--ink-strong);
+    font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .photo-band__place:is(:hover, :focus-visible) {
+    background: var(--linen);
+  }
+
+  .photo-band__action {
+    margin-block-start: var(--space-xs);
+  }
+
+  @media (min-width: 64em) {
+    .photo-band__inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: var(--space-2xl);
+    }
+  }
+</style>

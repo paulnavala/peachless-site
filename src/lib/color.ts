@@ -27,7 +27,7 @@ export function contrastRatio(a: string, b: string): number {
 // (--ink-strong and --paper in tokens.css); kept as numbers so this file holds
 // no colour literals. tokens.spec.ts checks they still match the tokens.
 export const INK_LUMINANCE = 0.031;
-export const PAPER_LUMINANCE = 0.9265;
+export const PAPER_LUMINANCE = 0.8899;
 
 /** Which token reads best on a background colour: dark ink or light paper. */
 export function readableTextToken(background: string): 'var(--ink-strong)' | 'var(--paper)' {

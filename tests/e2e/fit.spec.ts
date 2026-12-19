@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { publishedPhotos, publishedProjects, toolRoutes } from './content';
+import { publishedPhotos, publishedProjects, storyProjects, toolRoutes } from './content';
 import { waitForIsland } from './utils';
 
 /**
@@ -10,7 +10,7 @@ import { waitForIsland } from './utils';
  */
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-const projects = publishedProjects();
+const projects = storyProjects();
 const withBlock = (type: string, frames?: string[]) =>
   projects.filter((p) => p.data.blocks.some((b) => b.type === type && (!frames || frames.includes(b.frame ?? 'none'))));
 
@@ -65,12 +65,9 @@ test.describe('wide screens (1440)', () => {
     });
   }
 
-  test('the footer: link columns end on the right edge, the legal row is one line', async ({ page }) => {
+  test('the footer is one line: name, pages, address and the way back up', async ({ page }) => {
     await page.goto('/projects/');
-    const main = await rect(page.locator('.site-footer__main'));
-    const last = await rect(page.locator('.site-footer__col').last());
-    expect(Math.abs(last.right - main.right)).toBeLessThanOrEqual(1);
-    expect(await rows(page.locator('.site-footer__legal > *'))).toEqual([3]);
+    expect(await rows(page.locator('.site-footer__main > *'))).toEqual([4]);
   });
 
   test('summaries are never cut short', async ({ page }) => {
@@ -87,7 +84,8 @@ test.describe('wide screens (1440)', () => {
     for (const p of projects) {
       await page.goto(`/projects/${p.id}/`);
       const positions = await page
-        .locator('.project-hero__media .media--cover, .proto__frame .media--cover')
+        // A logo artwork with its own background is cropped around its middle instead.
+        .locator('.project-hero__media:not(.project-hero__media--centred) .media--cover, .proto__frame .media--cover')
         .evaluateAll((els) => els.map((e) => getComputedStyle(e).objectPosition));
       for (const position of positions) expect(position, p.id).toBe('50% 0%');
     }
@@ -122,19 +120,10 @@ test.describe('next story and contents (1024 and 1440)', () => {
 test.describe('phones', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('the footer: each email label sits above its address', async ({ page }) => {
+  test('the footer wraps onto a few short lines and never scrolls sideways', async ({ page }) => {
     await page.goto('/projects/');
-    const stacked = await page.locator('.site-footer__email').evaluateAll((links) =>
-      links.map((link) => {
-        const label = link.querySelector('.site-footer__email-label')!.getBoundingClientRect();
-        const text = [...link.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
-        const range = document.createRange();
-        range.selectNodeContents(text);
-        return range.getBoundingClientRect().top >= label.bottom - 1;
-      })
-    );
-    expect(stacked.length).toBeGreaterThan(0);
-    expect(stacked.every(Boolean)).toBe(true);
+    const fits = await page.locator('.site-footer').evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
   });
 
   test('summaries are never cut short', async ({ page }) => {
@@ -246,7 +235,8 @@ test.describe('the narrowest phones (320)', () => {
     test(`${p.id}: the prototype's launch button sits under a small still`, async ({ page }) => {
       await page.goto(`/projects/${p.id}/`);
       const frame = await rect(page.locator('[data-proto-frame]').first());
-      const button = await rect(page.locator('[data-proto-launch]').first());
+      // A button that loads the embed, or (Figma Make) a link that opens it in Figma.
+      const button = await rect(page.locator('.proto .btn--lg').first());
       expect(button.top).toBeGreaterThanOrEqual(frame.bottom);
     });
   }
@@ -259,7 +249,8 @@ test.describe('the launch button over a large still (1280)', () => {
     test(`${p.id}: the launch card floats over the still`, async ({ page }) => {
       await page.goto(`/projects/${p.id}/`);
       const frame = await rect(page.locator('[data-proto-frame]').first());
-      const button = await rect(page.locator('[data-proto-launch]').first());
+      // A button that loads the embed, or (Figma Make) a link that opens it in Figma.
+      const button = await rect(page.locator('.proto .btn--lg').first());
       expect(button.top).toBeGreaterThan(frame.top);
       expect(button.bottom).toBeLessThan(frame.bottom);
     });
@@ -269,10 +260,9 @@ test.describe('the launch button over a large still (1280)', () => {
 test.describe('the footer on tablets (768)', () => {
   test.use({ viewport: { width: 768, height: 900 } });
 
-  test('its link columns share one row', async ({ page }) => {
+  test('it takes two lines at most', async ({ page }) => {
     await page.goto('/');
-    const tops = await page.locator('.site-footer__col').evaluateAll((cols) => cols.map((c) => Math.round(c.getBoundingClientRect().top)));
-    expect(new Set(tops).size, tops.join(' / ')).toBe(1);
+    expect((await rows(page.locator('.site-footer__main > *'))).length).toBeLessThanOrEqual(2);
   });
 });
 

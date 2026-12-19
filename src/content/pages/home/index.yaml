@@ -1,50 +1,76 @@
 title: Home
 seo:
-  description: peachless. — the portfolio of Patricia, a UI/UX designer also working in brand identity and photography.
+  description: peachless. is a small creative world of brands, posters, invitations, interfaces and edited photographs, made by Patricia in Eindhoven.
 sections:
   - id: hero
     type: hero
-    eyebrow: Hi, I’m Patricia — UI/UX designer
-    line1: Every pixel tells a story.
-    line2: Let the world know yours.
-    lede: I design interfaces, brand identities and images — blending the precision of UI/UX with the expressive freedom of graphic design.
+    eyebrow: Stories, framed.
+    line1: Welcome to peachless.
+    line2: Pick a slice.
+    lede: A small creative world of brands, posters, invitations, interfaces and edited photographs. Every slice of the peach opens a different part of it.
     primary:
-      label: See my work
-      link: /projects/
-    secondary:
-      label: Let’s talk
+      label: Start a project
       link: /contact/
-  - id: manifesto
-    type: manifesto
-    surface: paper
-    sheet: true
-    heading: Design isn’t just something you see, it’s something you feel.
-    lead: '**peachless.** — my creative universe, showcasing work shaped by curiosity, clarity and emotion. Here, every color, shape and pixel is crafted with intention.'
-    action:
-      label: More about me
-      link: /about/
-  - id: featured
-    type: deck
-    heading: Selected work
-    intro: A few projects, from first sketch to finished system.
-    action:
-      label: All work
+    secondary:
+      label: See all work
       link: /projects/
+    reel: false
   - id: services
     type: disciplines
-    heading: What I do
-    intro: 'Three crafts, one way of seeing: every project starts with the feeling it should leave behind.'
+    surface: inverse
+    eyebrow: Work
+    heading: What I make, *slice by slice*
+    intro: Each line opens that part of Work. Pick one, or mix a few.
+  - id: featured
+    type: deck
+    eyebrow: Work · Newest
+    heading: Fresh from the studio
+    intro: The three newest projects. Each card opens its case study.
+    action:
+      label: See all work
+      link: /projects/
   - id: photography
     type: photo-strip
     surface: blush
-    sheet: true
-    heading: Through my lens
-    intro: Photography and retouching — open a photo to compare the before and after.
+    eyebrow: Photography
+    heading: Postcards, *place by place*
+    intro: "Photo editing & retouching: every photograph here is shot and edited by me. Pick a country to see its photographs."
     action:
-      label: View the gallery
+      label: Open Photography
       link: /photography/
   - id: about-teaser
     type: about-teaser
-    heading: Hi, I’m Patricia.
-    body: I’m a UI/UX designer driven by the belief that design is more than what we see — it’s what we feel.
-    linkLabel: More about me
+    eyebrow: Behind peachless.
+    heading: The one *behind the peach.*
+    body: Who I am, how I work and the tools I use. The person who makes everything you see here.
+    linkLabel: Read my story
+  - id: contact
+    type: cta-band
+    surface: inverse
+    photo: true
+    eyebrow: Contact
+    heading: Let’s create something *worth remembering.*
+    body: A brand, an invitation, a website or an app. The contact page has a short form and shows how we start.
+    links:
+      - label: Start a project
+        link: /contact/
+      - label: or write to i.am.peachless@gmail.com
+        link: mailto:i.am.peachless@gmail.com
+  - id: fortune
+    type: fortune
+    surface: blush
+    heading: Need a little luck first?
+    intro: Tap the peach to crack open a fortune.
+    fortunes:
+      - The best time to plant a tree was 20 years ago. The second best time is now.
+      - Your limitation—it's only your imagination.
+      - Great things never come from comfort zones.
+      - Success doesn't just find you. You have to go out and get it.
+      - Dream bigger. Do bigger.
+      - Don't stop when you're tired. Stop when you're done.
+      - Wake up with determination. Go to bed with satisfaction.
+      - Little by little, a little becomes a lot.
+      - The secret of getting ahead is getting started.
+      - Believe you can and you're halfway there.
+      - Opportunities don't happen. You create them.
+      - Everything you've ever wanted is on the other side of fear.

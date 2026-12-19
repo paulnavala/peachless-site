@@ -5,15 +5,17 @@ disciplines:
 year: 2025
 tools: []
 cover:
-  image: logo.png
+  image: logo-peach.png
   alt: "The Fish & Seafood logo: a bold wordmark on a tilted blue panel"
-  panel: accent
+  panel: paper
   fit: contain
+  original: logo.png
+  originalPanel: accent
 accent: "#0071BC"
 featured: false
 compact: true
 hidden: false
-order: 6
+order: 12
 blocks:
   - type: text
     heading: The idea
@@ -25,7 +27,3 @@ blocks:
         alt: Fish & Seafood logo in its original colours
         label: Original colours
         panel: accent
-      - image: logo-peach.png
-        alt: Fish & Seafood logo redrawn in the peachless. palette
-        label: In the peachless. palette
-        panel: linen

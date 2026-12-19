@@ -19,12 +19,17 @@ const PEACH: ProjectTheme = {
 
 const cache = new Map<string, ProjectTheme>();
 
+/**
+ * Bands and numbers stay in the site's own peach on every project, so the site
+ * reads as one brand. The project's colour lives on behind its logos, where a
+ * logo shows its true colours (panel `accent`).
+ */
 export function projectTheme(accent?: string): ProjectTheme {
   if (!accent) return PEACH;
   let theme = cache.get(accent);
   if (!theme) {
-    const { tint, deep, ink } = projectTint(accent, TINT_PALETTE);
-    theme = { '--project-tint': tint, '--project-tint-deep': deep, '--project-ink': ink };
+    const { deep } = projectTint(accent, TINT_PALETTE);
+    theme = { ...PEACH, '--project-tint-deep': deep };
     cache.set(accent, theme);
   }
   return theme;

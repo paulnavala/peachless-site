@@ -1,7 +1,8 @@
 import { test, expect } from './fixtures';
-import { sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
-import { hasPrototype, workView } from '../../src/lib/project-order';
-import { disciplines, hiddenProjects, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
+import { DISCIPLINES, sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
+import { hasOwnPage, hasPrototype, workView } from '../../src/lib/project-order';
+import type { Page } from '@playwright/test';
+import { disciplines, hiddenProjects, plain, publishedPhotos, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
 
 const header = sectionOf('work', 'work-header')!;
 const logos = sectionOf('work', 'work-logos');
@@ -9,27 +10,40 @@ const copy = disciplines();
 const projects = publishedProjects();
 const byDiscipline = (d: string) => projects.filter((p) => p.data.disciplines.includes(d));
 const { large, compact } = workView(projects);
+/** A project's card: by its link, or for a logo tile (no page), by its name. */
+const cardOf = (page: Page, p: (typeof projects)[number]) =>
+  hasOwnPage(p)
+    ? page.locator(`a.card__link[href="/projects/${p.id}/"]`)
+    : page
+        .getByTestId('work-card')
+        .filter({ hasNot: page.locator('a.card__link') })
+        .filter({ has: page.locator('.project-card__title', { hasText: p.data.title }) })
+        .locator('.project-card__title');
 
 test.describe('Work index', () => {
   test('lists every published project, in order, large cards before small tiles', async ({ page }) => {
     await page.goto('/projects/');
-    await expect(page.locator('h1')).toHaveText(header.heading);
+    await expect(page.locator('h1')).toHaveText(plain(header.heading));
     const cards = page.getByTestId('work-card');
     await expect(cards).toHaveCount(projects.length);
     for (const [i, p] of [...large, ...compact].entries()) {
+      await expect(cards.nth(i).locator('.project-card__title')).toHaveText(p.data.title);
+      // A logo tile has no page, so nothing to open.
       const link = cards.nth(i).locator('a.card__link');
-      await expect(link).toHaveText(p.data.title);
-      await expect(link).toHaveAttribute('href', `/projects/${p.id}/`);
+      if (hasOwnPage(p)) await expect(link).toHaveAttribute('href', `/projects/${p.id}/`);
+      else await expect(link).toHaveCount(0);
     }
   });
 
   test('filter chips are links, with the current view marked', async ({ page }) => {
     await page.goto('/projects/');
     const chips = page.locator('.filter-chips__row--kinds a');
-    await expect(chips).toHaveCount(3);
+    // All, then every kind that has work, in the site's order, then Photography.
+    const kinds = DISCIPLINES.filter((d) => projects.some((p) => p.data.disciplines.includes(d)));
+    const hrefs = ['/projects/', ...kinds.map((d) => `/projects/${d}/`), ...(publishedPhotos().length ? ['/photography/'] : [])];
+    await expect(chips).toHaveCount(hrefs.length);
     await expect(chips.first()).toHaveAttribute('aria-current', 'page');
-    await expect(chips.nth(1)).toHaveAttribute('href', '/projects/uiux/');
-    await expect(chips.nth(2)).toHaveAttribute('href', '/projects/graphic-design/');
+    for (const [i, href] of hrefs.entries()) await expect(chips.nth(i)).toHaveAttribute('href', href);
     // One pill, in the current chip: it slides between the filtered pages.
     await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(1);
     await expect(page.locator('.filter-chips a[aria-current="page"] .chip__indicator')).toHaveCount(1);
@@ -63,7 +77,7 @@ test.describe('Work index', () => {
       const expected = byDiscipline(discipline);
       await expect(page.getByTestId('work-card')).toHaveCount(expected.length);
       await expect(page.locator('.filter-chips a[aria-current="page"]')).toHaveAttribute('href', path);
-      for (const p of expected) await expect(page.locator(`a.card__link[href="/projects/${p.id}/"]`)).toBeVisible();
+      for (const p of expected) await expect(cardOf(page, p)).toBeVisible();
     });
   }
 
@@ -72,57 +86,62 @@ test.describe('Work index', () => {
     const only = byDiscipline('graphic-design').filter((p) => p.data.disciplines.length === 1);
     const shared = byDiscipline('graphic-design').filter((p) => p.data.disciplines.length > 1);
     const view = workView([...only, ...shared]);
-    const links = await page.locator('a.card__link').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
-    expect(links).toEqual([...view.large, ...view.compact].map((p) => `/projects/${p.id}/`));
+    const titles = await page.locator('.project-card__title').allTextContents();
+    expect(titles.map((s) => s.trim())).toEqual([...view.large, ...view.compact].map((p) => p.data.title));
   });
 
-  test('small tiles sit in their own section, and each still opens its project', async ({ page }) => {
+  test('small tiles sit in their own section: the logo and its name, with nothing to open', async ({ page }) => {
     await page.goto('/projects/');
     test.skip(compact.length === 0 || !logos, 'no small tiles in the content');
-    await expect(page.locator(`#${logos!.id}-title`)).toHaveText(logos!.heading);
+    await expect(page.locator(`#${logos!.id}-title`)).toHaveText(plain(logos!.heading));
     const tiles = page.locator('.work-tiles').getByTestId('work-card');
     await expect(tiles).toHaveCount(compact.length);
     for (const [i, p] of compact.entries()) {
       const tile = tiles.nth(i);
-      await expect(tile.locator('h3 a.card__link')).toHaveAttribute('href', `/projects/${p.id}/`);
+      await expect(tile.locator('h3')).toHaveText(p.data.title);
+      await expect(tile.locator('a')).toHaveCount(0);
+      await expect(tile.locator('img')).toHaveAttribute('alt', /\S/);
       await expect(tile.locator('.project-card__summary')).toHaveCount(0);
-      // The morph into the project page.
-      await expect(tile.locator('.work-media')).toHaveAttribute('style', new RegExp(`--vt:\\s*work-${p.id}`));
-      await expect(tile.locator('.work-title')).toHaveAttribute('style', new RegExp(`--vt-title:\\s*work-title-${p.id}`));
     }
   });
 
-  test('photography is its own section, not a filter of these projects', async ({ page }) => {
+  test('clicking “View case study” opens the project, like the title does', async ({ page }) => {
     await page.goto('/projects/');
-    await expect(page.locator('.filter-chips a[href="/photography/"]')).toHaveCount(0);
+    const card = page.locator('[data-testid="work-card"]').first();
+    const href = await card.locator('.card__link').getAttribute('href');
+    await card.locator('.project-card__cta').scrollIntoViewIfNeeded();
+    await card.hover();
+    const box = (await card.locator('.project-card__cta').boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
+  test('photography is one of the kinds of work: its chip opens the gallery, where the menu marks Work', async ({ page }) => {
+    test.skip(publishedPhotos().length === 0, 'no photographs');
+    await page.goto('/projects/');
+    await expect(page.locator('.filter-chips a[href="/photography/"]')).toHaveCount(1);
     await page.goto('/photography/');
-    await expect(page.locator('.filter-chips')).toHaveCount(0);
+    await expect(page.locator('.site-header a[href="/projects/"]')).toHaveAttribute('aria-current', 'true');
   });
 
-  test('the Made with line lists every tool in use, in order, with its count', async ({ page }) => {
+  test('the filters are the kinds of work alone, with no numbers', async ({ page }) => {
     await page.goto('/projects/');
-    const tools = page.locator('.filter-chips__row--tools a');
-    test.skip(toolsInUse().length < 2, 'one tool alone is no choice');
-    await expect(tools).toHaveCount(toolsInUse().length);
-    for (const [i, { tool, count }] of toolsInUse().entries()) {
-      await expect(tools.nth(i)).toHaveAttribute('href', `/projects/tools/${tool}/`);
-      await expect(tools.nth(i)).toContainText(TOOL_LABELS[tool]);
-      await expect(tools.nth(i).locator('.chip__count')).toHaveText(String(count));
-    }
+    await expect(page.locator('.filter-chips .chip__count')).toHaveCount(0);
+    await expect(page.locator('.filter-chips a[href^="/projects/tools/"]')).toHaveCount(0);
   });
 
   for (const { tool, count } of toolsInUse()) {
     const path = `/projects/tools/${tool}/`;
-    test(`${path} shows only the projects made with it, with one current filter`, async ({ page }) => {
+    test(`${path} shows only the projects made with it`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('h1')).toHaveText(`Made with ${TOOL_LABELS[tool]}`);
       const expected = projects.filter((p) => p.data.tools?.includes(tool));
       expect(expected).toHaveLength(count);
       await expect(page.getByTestId('work-card')).toHaveCount(count);
-      for (const p of expected) await expect(page.locator(`a.card__link[href="/projects/${p.id}/"]`)).toBeVisible();
-      await expect(page.locator('.filter-chips a[aria-current]')).toHaveCount(1);
-      await expect(page.locator('.filter-chips__row--tools a[aria-current="page"]')).toHaveAttribute('href', path);
-      await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(1);
+      for (const p of expected) await expect(cardOf(page, p)).toBeVisible();
+      // A tool page is reached from About and the project credits; no kind is current on it.
+      await expect(page.locator('.filter-chips a[aria-current]')).toHaveCount(0);
+      await expect(page.locator('.filter-chips .chip__indicator')).toHaveCount(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`));
     });
   }
@@ -135,7 +154,7 @@ test.describe('Work index', () => {
   });
 
   test('a case study links each of its tools to that tool\'s page', async ({ page }) => {
-    for (const p of projects.filter((x) => x.data.tools?.length)) {
+    for (const p of projects.filter((x) => x.data.tools?.length && hasOwnPage(x))) {
       await page.goto(`/projects/${p.id}/`);
       const tools = sortTools((p.data.tools ?? []) as Tool[]);
       for (const tool of tools) {

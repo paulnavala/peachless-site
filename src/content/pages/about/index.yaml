@@ -17,7 +17,7 @@ sections:
     resumeLabel: Download my résumé
     processHeading: How I work
     toolsHeading: Tools
-    toolsNote: Each one opens the work I made with it.
+    toolsNote: The ones with a number open the work I made with them.
     experienceHeading: Experience
     closing: Every pixel tells a story. Let the world know yours.
   - id: next-step

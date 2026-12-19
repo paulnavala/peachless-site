@@ -1,0 +1,46 @@
+title: Winter EV Diary
+summary: An Instagram carousel for an electric car brand, told as one winter day, with a tip for driving an EV in the cold on every slide.
+disciplines:
+  - ai-visuals
+year: 2026
+client: Self-initiated concept
+tools:
+  - illustrator
+  - google-flow
+cover:
+  image: evc-1.webp
+  alt: Concept electric car outside a cabin at dawn in the snow, the first slide of the carousel
+  panel: none
+  fit: cover
+accent: "#0E1F35"
+featured: false
+hidden: false
+order: 5
+blocks:
+  - type: text
+    heading: The idea
+    body: An Instagram carousel for an electric car brand, told as one winter day. Morning at the cabin, through the snowy forest by day, back home under the northern lights. Each slide carries one practical tip for driving an EV in the cold, and a 12-second Reel and a story announce the post.
+  - type: gallery
+    heading: The carousel
+    images:
+      - image: evc-1.webp
+        alt: Slide one, morning at the cabin with the car in fresh snow
+        caption: Morning at the cabin
+      - image: evc-2.webp
+        alt: Slide two, the car driving through a snowy forest by day
+        caption: Through the snowy forest
+      - image: evc-3.webp
+        alt: Slide three, the car back home under the northern lights
+        caption: Home under the northern lights
+      - image: evc-story.webp
+        alt: The story that announces the post
+        caption: The story
+  - type: text
+    heading: How it was made
+    body: |-
+      - AI-generated car, made with Google Flow and Nano Banana
+      - Story, copy and slide structure
+      - Forest and aurora backgrounds from my own winter photos, with the same concept car generated into each scene. The dawn cabin scene is fully generated.
+      - Colour grading, so the three slides read as one series
+      - Layout and type in Illustrator: three 1080×1350 slides and a 1080×1920 story
+      - The Reel: the three scenes animated in Flow and edited with the same type, over an original AI-generated piano score

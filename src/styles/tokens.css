@@ -4,25 +4,27 @@
    semantic layer (--color-*, --text-*, --space-*), never the raw palette. */
 :root {
   /* ── Brand palette (raw) ─────────────────────────────────────────────── */
-  --linen: #efe1d4;            /* page canvas */
-  --paper: #faf6f2;            /* raised surfaces, cards */
-  --blush: #f2dccf;            /* soft tinted bands */
-  --clay-light: #e4bba8;       /* selection, soft fills */
-  --clay: #d29a84;             /* brand accent: decorative, button fills */
-  --clay-deep: #ca8f78;        /* accent button hover */
-  --terracotta: #8a523e;       /* text-safe accent (4.9:1 on linen) */
+  --linen: #fdf6f0;            /* page canvas: brand book light cream */
+  --paper: #fef0e4;            /* raised surfaces, cards: brand book cream */
+  --blush: #f5d9ca;            /* soft tinted bands: brand book soft peach, a shade lighter so accent text passes */
+  --clay-light: #f1cfbe;       /* selection, soft fills: brand book soft peach */
+  --clay: #e1a892;             /* brand accent: decorative, button fills: brand book peach */
+  --clay-deep: #d6977f;        /* accent button hover */
+  --terracotta: #8a523e;       /* text-safe accent (5.8:1 on linen) */
   --cacao: #58433b;            /* secondary text */
   --ink-strong: #3d2e28;       /* body + headings (10.1:1 on linen) */
-  --espresso: #2e231e;         /* inverse surfaces: footer, CTA bands */
-  --espresso-raised: #3b2d27;
+  --espresso: #030303;         /* inverse surfaces: footer, CTA bands: brand book muted black */
+  --espresso-raised: #1c1715;
   --stone: #6b5449;            /* muted text (5.5:1 on linen) */
   --taupe: #8c786d;            /* control borders (>=3:1) */
   --sand: #b9a497;             /* muted text on espresso */
-  --hairline: #dcc8b8;         /* decorative rules */
+  --hairline: #ecd9cb;         /* decorative rules */
   --danger: #9b2c22;
   --success: #36603d;
-  --espresso-rgb: 46 35 30;
-  --linen-rgb: 239 225 212;
+  --espresso-rgb: 3 3 3;
+  --linen-rgb: 253 246 240;
+  --ink-black: #030303;        /* display headings: brand book muted black */
+  --postcard: #ffffff;         /* the white border of a photo postcard */
 
   /* Peach mark (brand book colour page) */
   --mark-outline: #010101;
@@ -37,7 +39,7 @@
   --color-text: var(--ink-strong);
   --color-text-secondary: var(--cacao);
   --color-text-muted: var(--stone);
-  --color-heading: var(--ink-strong);
+  --color-heading: var(--ink-black);
   --color-accent-text: var(--terracotta);
   --color-link: var(--ink-strong);
   --color-link-hover: var(--terracotta);
@@ -138,6 +140,18 @@
   --shadow-lg: 0 4px 8px rgb(var(--espresso-rgb) / 0.05), 0 18px 40px rgb(var(--espresso-rgb) / 0.1),
     0 40px 80px rgb(var(--espresso-rgb) / 0.06);
 
+  /* ── Brand gradients ─────────────────────────────────────────────────── */
+  /* The peach mesh behind light bands and the warm glow on dark ones, both from
+     the brand book colours. Decoration only: text sits on the solid colour
+     underneath, and every text pair is checked against that colour. */
+  --gradient-mesh: radial-gradient(60% 70% at 85% 15%, rgb(241 207 190 / 0.9) 0%, transparent 60%),
+    radial-gradient(55% 60% at 10% 90%, rgb(225 168 146 / 0.55) 0%, transparent 60%),
+    radial-gradient(45% 50% at 50% 50%, rgb(254 240 228 / 0.9) 0%, transparent 70%);
+  --gradient-glow: radial-gradient(50% 60% at 90% 10%, rgb(225 168 146 / 0.28) 0%, transparent 60%),
+    radial-gradient(45% 55% at 5% 95%, rgb(241 207 190 / 0.14) 0%, transparent 60%);
+  --gradient-peach: linear-gradient(90deg, #e1a892, #fef0e4);
+  --gradient-orb: radial-gradient(circle at 35% 30%, #fdf6f0 0%, #fef0e4 35%, #f1cfbe 65%, #e1a892 100%);
+
   /* ── Texture ─────────────────────────────────────────────────────────── */
   /* A fine paper grain for [data-surface] bands. Speck colour and peak alpha
      sit in the feColorMatrix (last row: alpha = 0.12·noise − 0.06, so at most
@@ -195,7 +209,8 @@
   --color-border-strong: var(--sand);
   --focus-ring: var(--clay);
   --mark-outline: var(--linen);
-  --grain: var(--grain-inverse);
+  /* Dark bands glow warm at the edges: the brand book peach over the muted black. */
+  --grain: var(--grain-inverse), var(--gradient-glow);
 }
 
 /* Texture is decoration: drop it for visitors who ask for more contrast,

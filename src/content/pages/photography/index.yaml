@@ -1,21 +1,19 @@
 title: Photography
 seo:
-  description: Photography and retouching by peachless. — compare the before and after of selected edits.
+  description: Photographs from my travels, each one edited and retouched by me, grouped by the country they were taken in.
 sections:
   - id: header
     type: page-header
-    eyebrow: Photography
-    heading: Through my lens
-    intro: Moments of light and texture, and the retouching behind some of them — open a photo marked Before / After to compare.
+    eyebrow: Work · Photography
+    heading: Through my lens, *place by place.*
+    intro: Photographs from my travels, each one edited and retouched by me. Pick a country to see where it was taken.
   - id: portfolio-photo
     type: gallery
     label: Photographs
   - id: next-step
     type: cta-band
-    surface: paper
-    heading: See the interface and brand work.
+    surface: inverse
+    heading: Have a project in mind? *Let’s make it together.*
     links:
-      - label: All work
-        link: /projects/
-      - label: About me
-        link: /about/
+      - label: Start a project
+        link: /contact/

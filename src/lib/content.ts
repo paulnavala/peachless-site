@@ -6,7 +6,7 @@
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Discipline, PageDoc } from './content-schema';
-import { featured, nextProject, published } from './project-order';
+import { featured, hasOwnPage, nextProject, published } from './project-order';
 import { PAGE_IDS } from './section-catalogue';
 
 export type Project = CollectionEntry<'projects'>;
@@ -20,12 +20,13 @@ export async function getProjectsByDiscipline(discipline: Discipline): Promise<P
   return (await getPublishedProjects()).filter((p) => p.data.disciplines.includes(discipline));
 }
 
+/** Featured work for the home page: only projects with a page of their own, since each card opens one. */
 export async function getFeaturedProjects(fallback = 3): Promise<Project[]> {
-  return featured(await getPublishedProjects(), fallback);
+  return featured((await getPublishedProjects()).filter(hasOwnPage), fallback);
 }
 
 export async function getNextProject(id: string): Promise<Project | null> {
-  return nextProject(await getPublishedProjects(), id);
+  return nextProject((await getPublishedProjects()).filter(hasOwnPage), id);
 }
 
 export async function getPublishedPhotos(): Promise<Photo[]> {

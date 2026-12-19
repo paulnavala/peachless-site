@@ -31,7 +31,7 @@ History:
   - UI/UX leads everywhere disciplines are listed (`DISCIPLINES` order; `sortDisciplines()` for lists read from a project file)
   - Selected work comes before What I do on the home page
   - a quiet "Made with" filter by software, one page per tool in use; Photography left the filter row and is its own section
-  - case studies large, single logos as small tiles below them (`compact`, `workView`)
+  - case studies large, single logos as small tiles below them (`compact`, `workView`). A tile is the logo and its name: a `compact` project has no page (`hasOwnPage()`), so no card, reel, deck or next-story band links to it
   - a challenge and outcome near the top of a case study, and a "Live prototype" note on cards (`hasPrototype`)
   - About gains How I work, Tools and Experience, and a résumé PDF linked from About and Contact
   - UI/UX covers show the interface, not the logo: opaque 2400×1800 art, `fit: cover`, key content between about 28% and 72% of the height (the deck crops hard at 48–64em, the hero keeps the top 75%). A `contain` cover shows an interface too small, because the panel padding is tuned for logos.

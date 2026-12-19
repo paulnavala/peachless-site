@@ -1,12 +1,14 @@
 ---
 // A Figma prototype behind a click-to-load facade: the page stays light until
 // a visitor asks for the (multi-megabyte) embed. Fullscreen opens a <dialog>;
-// "Open in Figma" always works, even where embeds don't.
+// "Open in Figma" always works, even where embeds don't. A Figma Make file
+// can't be embedded, so its button opens it in Figma instead.
 import type { ImageMetadata } from 'astro';
 import type { Frame } from '../../lib/content-schema';
 import Media from '../ui/Media.astro';
 import Icon from '../ui/Icon.astro';
 import DeviceFrame from '../ui/DeviceFrame.astro';
+import { figmaEmbed } from '../../lib/figma';
 
 interface Props {
   url: string;
@@ -20,8 +22,9 @@ interface Props {
 }
 const { url, label, poster, fallback, projectTitle, frame = 'none' } = Astro.props;
 const still = poster ? { image: poster, panel: 'none', fit: 'cover' as const } : fallback;
-const embed = `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}`;
-const buttonLabel = label ?? `Try the ${projectTitle} prototype`;
+const embed = figmaEmbed(url, { deviceFrame: frame === 'none' });
+const buttonLabel = embed ? (label ?? `Try the ${projectTitle} prototype`) : 'Open the prototype in Figma';
+const note = embed ? 'Loads an interactive Figma prototype.' : 'Opens the interactive prototype in Figma, in a new tab.';
 // A phone keeps its screen's proportions; a window shows a 16:10 page.
 const screen = frame === 'phone' && poster ? `${poster.width} / ${poster.height}` : frame === 'browser' ? '16 / 10' : undefined;
 // The phone's width for each pixel of its height (screen plus DeviceFrame's
@@ -30,7 +33,7 @@ const screenTall = poster ? poster.height / poster.width : 19.5 / 9;
 const phoneFit = (1 / (0.964 * screenTall + 0.036)).toFixed(4);
 const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-width: 75rem) 75rem, 100vw';
 ---
-<figure class:list={['proto is-wide', `proto--${frame}`]} data-prototype data-embed={embed} data-title={projectTitle}>
+<figure class:list={['proto is-wide', `proto--${frame}`]} data-prototype={embed ? '' : undefined} data-embed={embed} data-title={projectTitle}>
   {
     frame === 'none' ? (
       <div class="proto__screen">
@@ -38,11 +41,21 @@ const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-w
           <Media class="proto__still" image={still.image} alt="" sizes={stillSizes} fit={still.fit} />
         </div>
         <div class="proto__facade" data-proto-facade>
-          <button class="btn btn--accent btn--lg" type="button" data-proto-launch>
-            <Icon name="play" />
-            {buttonLabel}
-          </button>
-          <p class="proto__note">Loads an interactive Figma prototype.</p>
+          {
+            embed ? (
+              <button class="btn btn--accent btn--lg" type="button" data-proto-launch>
+                <Icon name="play" />
+                {buttonLabel}
+              </button>
+            ) : (
+              <a class="btn btn--accent btn--lg" href={url} target="_blank" rel="noopener">
+                {buttonLabel}
+                <Icon name="arrow-up-right" />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            )
+          }
+          <p class="proto__note">{note}</p>
         </div>
       </div>
     ) : frame === 'browser' ? (
@@ -53,11 +66,21 @@ const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-w
           </div>
         </DeviceFrame>
         <div class="proto__facade" data-proto-facade>
-          <button class="btn btn--accent btn--lg" type="button" data-proto-launch>
-            <Icon name="play" />
-            {buttonLabel}
-          </button>
-          <p class="proto__note">Loads an interactive Figma prototype.</p>
+          {
+            embed ? (
+              <button class="btn btn--accent btn--lg" type="button" data-proto-launch>
+                <Icon name="play" />
+                {buttonLabel}
+              </button>
+            ) : (
+              <a class="btn btn--accent btn--lg" href={url} target="_blank" rel="noopener">
+                {buttonLabel}
+                <Icon name="arrow-up-right" />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            )
+          }
+          <p class="proto__note">{note}</p>
         </div>
       </div>
     ) : (
@@ -69,11 +92,21 @@ const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-w
         </DeviceFrame>
         <div class="proto__aside" data-proto-facade>
           <p class="proto__lead">Try it yourself — every screen is clickable.</p>
-          <button class="btn btn--accent btn--lg" type="button" data-proto-launch>
-            <Icon name="play" />
-            {buttonLabel}
-          </button>
-          <p class="proto__note">Loads an interactive Figma prototype in the phone.</p>
+          {
+            embed ? (
+              <button class="btn btn--accent btn--lg" type="button" data-proto-launch>
+                <Icon name="play" />
+                {buttonLabel}
+              </button>
+            ) : (
+              <a class="btn btn--accent btn--lg" href={url} target="_blank" rel="noopener">
+                {buttonLabel}
+                <Icon name="arrow-up-right" />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            )
+          }
+          <p class="proto__note">{embed ? 'Loads an interactive Figma prototype in the phone.' : note}</p>
         </div>
       </div>
     )
@@ -81,10 +114,14 @@ const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-w
   <figcaption class="proto__bar">
     <span class="proto__caption">Interactive Figma prototype</span>
     <span class="cluster proto__actions">
-      <button class="btn btn--secondary btn--sm" type="button" data-proto-fullscreen aria-haspopup="dialog">
-        Fullscreen
-        <Icon name="expand" />
-      </button>
+      {
+        embed && (
+          <button class="btn btn--secondary btn--sm" type="button" data-proto-fullscreen aria-haspopup="dialog">
+            Fullscreen
+            <Icon name="expand" />
+          </button>
+        )
+      }
       <a class="link-arrow" href={url} target="_blank" rel="noopener">
         Open in Figma
         <Icon name="arrow-up-right" />
@@ -92,6 +129,7 @@ const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-w
       </a>
     </span>
   </figcaption>
+  {embed && (
   <dialog class="proto-dialog" aria-label={`${projectTitle} prototype`} data-proto-dialog>
     <div class="proto-dialog__bar">
       <p class="proto-dialog__title">{projectTitle}</p>
@@ -109,6 +147,7 @@ const stillSizes = frame === 'phone' ? '(min-width: 48em) 22rem, 80vw' : '(min-w
     </div>
     <iframe class="proto-dialog__frame" title={`${projectTitle} prototype, full screen`} allow="fullscreen; clipboard-write" allowfullscreen></iframe>
   </dialog>
+  )}
 </figure>
 
 <script>

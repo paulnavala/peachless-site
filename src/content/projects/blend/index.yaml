@@ -5,15 +5,17 @@ disciplines:
 year: 2025
 tools: []
 cover:
-  image: logo.png
+  image: logo-peach.png
   alt: "The Blend logo: a brushed ring of warm colour"
-  panel: accent
+  panel: paper
   fit: contain
+  original: logo.png
+  originalPanel: accent
 accent: "#DA5D18"
 featured: false
 compact: true
 hidden: false
-order: 5
+order: 11
 blocks:
   - type: text
     heading: The idea
@@ -25,7 +27,3 @@ blocks:
         alt: Blend logo in its original colours
         label: Original colours
         panel: accent
-      - image: logo-peach.png
-        alt: Blend logo redrawn in the peachless. palette
-        label: In the peachless. palette
-        panel: linen

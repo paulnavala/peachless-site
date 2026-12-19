@@ -3,10 +3,19 @@ import FortunePeach from '../static/FortunePeach.astro';
 import type { SectionProps } from '../../lib/pages';
 
 type Props = SectionProps<'fortune'>;
-const { section, data: _data, last: _last, aboveFold: _aboveFold, class: className, ...rest } = Astro.props;
+const { section, data: _data, last = false, aboveFold: _aboveFold, class: className, ...rest } = Astro.props;
 ---
-<section class:list={['section', className]} {...rest}>
+<section class:list={['section fortune-band', className]} data-next-step={last ? '' : undefined} {...rest}>
   <div class="container">
     <FortunePeach heading={section.heading} intro={section.intro} fortunes={section.fortunes} />
   </div>
 </section>
+
+<style>
+  .fortune-band {
+    background:
+      radial-gradient(50% 70% at 20% 20%, var(--paper), transparent 70%),
+      radial-gradient(45% 60% at 85% 85%, var(--clay), transparent 70%),
+      var(--clay-light);
+  }
+</style>

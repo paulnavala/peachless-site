@@ -9,9 +9,14 @@ interface Props {
   projects: Project[];
 }
 const { projects } = Astro.props;
-const columns = evenColumns(projects.length, [4, 3]);
+// On wide screens the tiles fill the page's width in even rows (up to six
+// logos sit in one row); between phone and desktop, three or two to a row.
+// With one or two logos they stay small instead of filling the row.
+const columns = evenColumns(projects.length, [6, 5, 4, 3]);
+const columnsMid = evenColumns(projects.length, [3, 2]);
+const few = projects.length < 3;
 ---
-<ul class="work-tiles" role="list" style={{ '--tile-columns': columns }}>
+<ul class:list={['work-tiles', { 'work-tiles--few': few }]} role="list" style={{ '--tile-columns': columns, '--tile-columns-mid': columnsMid }}>
   {
     projects.map((project, i) => (
       <li data-reveal style={{ '--reveal-index': i % columns }}>
@@ -40,9 +45,21 @@ const columns = evenColumns(projects.length, [4, 3]);
     }
   }
 
-  /* Capped, so two tiles stay tiles instead of filling the row. */
   @media (min-width: 36em) {
     .work-tiles {
+      grid-template-columns: repeat(var(--tile-columns-mid), minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .work-tiles {
+      grid-template-columns: repeat(var(--tile-columns), minmax(0, 1fr));
+    }
+  }
+
+  /* Capped, so one or two tiles stay tiles instead of filling the row. */
+  @media (min-width: 36em) {
+    .work-tiles--few {
       grid-template-columns: repeat(var(--tile-columns), minmax(0, 20rem));
     }
   }

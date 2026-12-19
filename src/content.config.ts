@@ -15,7 +15,7 @@ import {
 // Astro's content cache only clears when this file changes, so an entry whose
 // own file didn't change would keep the old schema's data, here and in the
 // Cloudflare build cache. This line changes with the schema (content-files.spec).
-// content-schema: 5d6e76c77f0d
+// content-schema: 699152931cb5
 
 /**
  * Folder-per-entry collections: `projects/<id>/index.yaml` with its images

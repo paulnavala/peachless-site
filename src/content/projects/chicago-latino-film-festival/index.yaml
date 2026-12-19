@@ -1,0 +1,35 @@
+title: 43rd Chicago Latino Film Festival
+summary: My entry for the festival’s international poster contest, a cinema corridor where the film strip leads you toward the screen.
+disciplines:
+  - posters
+year: 2026
+client: Contest entry
+tools:
+  - illustrator
+cover:
+  image: clff43.webp
+  alt: "Poster for the 43rd Chicago Latino Film Festival: a cinema corridor where a film strip leads toward the screen"
+  panel: none
+  fit: contain
+accent: "#C2603F"
+featured: true
+hidden: false
+order: 1
+blocks:
+  - type: text
+    heading: The idea
+    body: My entry for the festival’s international poster contest. The idea is a cinema corridor where the film strip leads you toward the screen, with small film scenes inside its frames.
+  - type: image
+    image: clff43-zoom.webp
+    alt: "The full poster: the cinema corridor, the film strip with small film scenes in its frames, and the couple walking toward the screen"
+    caption: The full poster
+    size: wide
+    loupe: true
+  - type: image
+    image: clff43-concept.webp
+    alt: The first pencil sketch of the corridor and the film strip
+    caption: The sketch it started from
+    size: inline
+  - type: text
+    heading: Made in
+    body: Adobe Illustrator, fully vector. Submitted in December 2026, with the results coming in 2027.

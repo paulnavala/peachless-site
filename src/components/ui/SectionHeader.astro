@@ -1,5 +1,6 @@
 ---
 import ArrowLink from './ArrowLink.astro';
+import { renderInline } from '../../lib/markdown';
 
 interface Props {
   eyebrow?: string;
@@ -12,8 +13,9 @@ const { eyebrow, title, lede, id, action } = Astro.props;
 ---
 <header class="section-header">
   <div class="section-header__text">
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h2 id={id} class="section-header__title t-h2" data-field="heading">{title}</h2>
+    {eyebrow && <p class="eyebrow" data-field="eyebrow">{eyebrow}</p>}
+    {/* Words between *stars* in a heading are set in italics. */}
+    <h2 id={id} class="section-header__title t-h2" data-field="heading" set:html={renderInline(title)} />
     {lede && <p class="lede" data-field="intro">{lede}</p>}
   </div>
   {action && <ArrowLink class="section-header__action" href={action.href} data-field="action.label">{action.label}</ArrowLink>}

@@ -10,6 +10,10 @@ export interface PhotoItem {
   alt: string;
   caption?: string;
   location?: string;
+  /** Where it was taken, as the caption says it: "Bruges, Belgium". */
+  place?: string;
+  /** The country's slug (placeSlug); photos with no country share one group. */
+  group: string;
   src: string; // grid image
   srcset: string; // WebP
   avifSrcset?: string;
@@ -17,6 +21,19 @@ export interface PhotoItem {
   height: number;
   modalAfter: string; // large image for the lightbox
   modalBefore?: string;
+}
+
+export interface PlaceGroup {
+  slug: string;
+  name: string;
+  count: number;
+  cover: { src: string; srcset: string };
+}
+
+export interface GalleryStats {
+  photos: number;
+  countries: number;
+  cities: number;
 }
 
 // A caption line plus the gap below a photo, as a fraction of the column width.
@@ -42,6 +59,8 @@ export default defineComponent({
   name: 'PhotographyGallery',
   props: {
     items: { type: Array as PropType<PhotoItem[]>, default: () => [] },
+    places: { type: Array as PropType<PlaceGroup[]>, default: () => [] },
+    stats: { type: Object as PropType<GalleryStats | null>, default: null },
   },
   setup(props) {
     const listRef = ref<HTMLElement | null>(null);
@@ -65,7 +84,26 @@ export default defineComponent({
     let pendingIndex: number | null = null;
     let swipeStart: { x: number; y: number; id: number } | null = null;
 
-    const items = computed(() => props.items);
+    // The country being shown ('' for every photograph). It lives in the address
+    // (?place=malta), so a country can be shared and the home page can link to it.
+    const place = ref('');
+    const items = computed(() => (place.value ? props.items.filter((item) => item.group === place.value) : props.items));
+    const placeName = computed(() => props.places.find((p) => p.slug === place.value)?.name ?? '');
+    const galleryHead = ref<HTMLElement | null>(null);
+
+    function choosePlace(slug: string) {
+      if (modalOpen.value) return;
+      place.value = slug === place.value ? '' : slug;
+      const url = new URL(window.location.href);
+      if (place.value) url.searchParams.set('place', place.value);
+      else url.searchParams.delete('place');
+      history.replaceState(history.state, '', url);
+      nextTick(() => {
+        readColumns();
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        galleryHead.value?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
     const count = computed(() => items.value.length);
 
     // Left alone, CSS columns balance by height and reshuffle the order. Deal
@@ -244,6 +282,12 @@ export default defineComponent({
 
     let resizeObserver: ResizeObserver | null = null;
     onMounted(() => {
+      const wanted = new URLSearchParams(window.location.search).get('place');
+      if (wanted && props.places.some((p) => p.slug === wanted)) {
+        place.value = wanted;
+        // Arriving for one country (from a link on the home page): go straight to its photographs.
+        nextTick(() => galleryHead.value?.scrollIntoView({ block: 'start' }));
+      }
       readColumns();
       resizeObserver = new ResizeObserver(() => requestAnimationFrame(readColumns));
       if (listRef.value) resizeObserver.observe(listRef.value);
@@ -342,7 +386,7 @@ export default defineComponent({
               ),
               h('figcaption', { class: 'pg-masonry__caption' }, [
                 h('span', { class: 'pg-masonry__title' }, item.title),
-                item.location && h('span', { class: 'pg-masonry__location' }, item.location),
+                item.place && h('span', { class: 'pg-masonry__location' }, item.place),
               ]),
             ]),
           ])
@@ -366,7 +410,7 @@ export default defineComponent({
             h('p', { class: 'pg-modal__meta', role: 'status' }, [
               h('span', { class: 'pg-modal__count' }, active ? `${activeIndex.value + 1} / ${count.value}` : ''),
               h('span', { id: 'pg-modal-title', class: 'pg-modal__title' }, active?.title ?? 'Photo'),
-              active?.location && h('span', { class: 'pg-modal__location' }, active.location),
+              active?.place && h('span', { class: 'pg-modal__location' }, active.place),
             ]),
             h('button', { class: 'pg-modal__close', type: 'button', 'aria-label': 'Close', onClick: closeModal }, icon('M6 6l12 12M18 6 6 18')),
           ]),
@@ -389,7 +433,49 @@ export default defineComponent({
         ]
       );
 
-      return h('div', { class: 'pg' }, [grid, modal]);
+      const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const stats =
+        props.stats &&
+        h('ul', { class: 'pg-stats', role: 'list' }, [
+          h('li', [h('span', { class: 'pg-stats__n' }, String(props.stats.photos)), ' photographs']),
+          h('li', [h('span', { class: 'pg-stats__n' }, String(props.stats.countries)), ' countries']),
+          h('li', [h('span', { class: 'pg-stats__n' }, String(props.stats.cities)), ' towns and cities']),
+        ]);
+      const browse =
+        props.places.length > 1 &&
+        h('div', { class: 'pg-places' }, [
+          h('div', { class: 'pg-places__head' }, [
+            h('div', [
+              h('h2', { class: 'pg-places__title' }, 'Browse by place'),
+              h('p', { class: 'pg-places__intro' }, 'Choose a country. Each photograph shows where it was taken.'),
+            ]),
+            place.value && h('button', { type: 'button', class: 'pg-places__all', onClick: () => choosePlace('') }, 'Show every photograph'),
+          ]),
+          h(
+            'ul',
+            { class: 'pg-places__grid', role: 'list' },
+            props.places.map((p) =>
+              h('li', { key: p.slug }, [
+                h(
+                  'button',
+                  { type: 'button', class: 'pg-place', 'aria-pressed': String(place.value === p.slug), onClick: () => choosePlace(p.slug) },
+                  [
+                    h('img', { class: 'pg-place__img', src: p.cover.src, srcset: p.cover.srcset, sizes: '12rem', alt: '', loading: 'lazy', decoding: 'async' }),
+                    h('span', { class: 'pg-place__name' }, p.name),
+                    h('span', { class: 'pg-place__count' }, plural(p.count, 'photo')),
+                  ]
+                ),
+              ])
+            )
+          ),
+        ]);
+      const head = h('div', { ref: galleryHead, class: 'pg-head' }, [
+        h('p', { class: 'pg-head__kicker' }, place.value ? 'Photographed in' : 'Every photograph'),
+        h('h2', { class: 'pg-head__title' }, place.value ? placeName.value : 'All places'),
+        h('p', { class: 'pg-head__count', role: 'status' }, plural(count.value, 'photograph')),
+      ]);
+
+      return h('div', { class: 'pg' }, [stats, browse, head, grid, modal]);
     };
   },
 });

@@ -63,7 +63,7 @@ collections:
       editable: [create]
       hint: The project’s web address, e.g. peachless.design/projects/fish-seafood. It can’t be changed later.
       pattern:
-        - '^(?!(graphic-design|uiux|ui-ux|logo-design|guidelines|index|all|page|projects|tools)$)[a-z0-9]+(?:-[a-z0-9]+)*$'
+        - '^(?!(graphic-design|posters|invitations|ai-visuals|uiux|ui-ux|logo-design|guidelines|index|all|page|projects|tools)$)[a-z0-9]+(?:-[a-z0-9]+)*$'
         - Use lowercase letters, numbers and dashes — and not the name of a site page.
     summary: "{{title}}{{hidden | ternary(' · hidden', '')}}{{featured | ternary(' · on the home page', '')}}"
     thumbnail: cover.image
@@ -76,8 +76,11 @@ collections:
       filters:
         - { name: featured, label: On the home page, field: featured, eq: true }
         - { name: hidden, label: Hidden from the site, field: hidden, eq: true }
-        - { name: uiux, label: UI/UX, field: disciplines, pattern: uiux }
-        - { name: graphic-design, label: Graphic design, field: disciplines, pattern: graphic-design }
+        - { name: graphic-design, label: Brand identity & logos, field: disciplines, pattern: graphic-design }
+        - { name: posters, label: Posters & illustration, field: disciplines, pattern: posters }
+        - { name: invitations, label: Invitations, field: disciplines, pattern: invitations }
+        - { name: uiux, label: UI/UX design, field: disciplines, pattern: uiux }
+        - { name: ai-visuals, label: AI visuals & social, field: disciplines, pattern: ai-visuals }
     fields:
       - name: title
         label: Project name
@@ -95,9 +98,12 @@ collections:
         multiple: true
         min: 1
         options:
-          - { label: UI/UX, value: uiux }
-          - { label: Graphic design, value: graphic-design }
-        hint: Decides which Work filters show the project. Choose both for a logo with an app.
+          - { label: Brand identity & logos, value: graphic-design }
+          - { label: Posters & illustration, value: posters }
+          - { label: Invitations, value: invitations }
+          - { label: UI/UX design, value: uiux }
+          - { label: AI visuals & social, value: ai-visuals }
+        hint: Decides which Work filters show the project. Choose more than one for, say, a logo with an app.
       - name: year
         label: Year
         widget: number
@@ -137,13 +143,15 @@ collections:
         hint: Shown on the project page. Each one also adds the project to that tool’s “Made with” filter on the Work page.
         options:
           - { label: Figma, value: figma }
-          - { label: Adobe XD, value: xd }
+          - { label: Figma Make, value: figma-make }
+          - { label: Lovable, value: lovable }
           - { label: Miro, value: miro }
           - { label: Illustrator, value: illustrator }
           - { label: Photoshop, value: photoshop }
           - { label: InDesign, value: indesign }
-          - { label: Canva, value: canva }
           - { label: Lightroom, value: lightroom }
+          - { label: Google Flow, value: google-flow }
+          - { label: Claude, value: claude }
       - name: cover
         label: Cover image
         widget: object
@@ -173,6 +181,26 @@ collections:
               - { label: Clay, value: clay }
               - { label: Espresso (dark), value: espresso }
             hint: For logos and other artwork with a transparent background. “Project colour” is a soft tint of the colour you choose under Project colour.
+          - name: original
+            label: Original colours (shown on hover)
+            widget: image
+            choose_url: false
+            required: false
+            hint: For a logo whose cover is in the peachless colours. People see its own colours when they hover over it or reach it with the keyboard.
+          - name: originalPanel
+            label: Background behind the original colours
+            widget: select
+            default: accent
+            required: false
+            options:
+              - { label: None — the image fills the card, value: none }
+              - { label: Project colour (a soft tint), value: accent }
+              - { label: Linen, value: linen }
+              - { label: Paper, value: paper }
+              - { label: Blush, value: blush }
+              - { label: Clay, value: clay }
+              - { label: Espresso (dark), value: espresso }
+            hint: Usually the project colour.
           - name: fit
             label: Fit
             widget: select
@@ -199,7 +227,7 @@ collections:
         widget: boolean
         default: false
         required: false
-        hint: For a single logo. It moves to the small tiles below the case studies on the Work page, and keeps its own page.
+        hint: For a single logo. It shows as a small tile (the logo and its name) below the case studies on the Work page, with no page of its own.
       - name: hidden
         label: Hide from site
         widget: boolean
@@ -263,6 +291,12 @@ collections:
                   - { label: Text width, value: inline }
                   - { label: Wide, value: wide }
                   - { label: Full width (edge to edge), value: full }
+              - name: loupe
+                label: Magnifier
+                widget: boolean
+                default: false
+                required: false
+                hint: For a poster or a detailed illustration. A round magnifier shows the image up close wherever the pointer is. Upload a big image (at least 2500 px wide).
           - name: gallery
             label: Gallery
             description: Two to twelve images in a grid — screens, details, sketches.
@@ -459,12 +493,13 @@ collections:
                 raster_image: { format: webp, quality: 90, width: 3840, height: 3840 }
       - { name: caption, label: Caption, widget: string, maxlength: 200, required: false }
       - { name: location, label: Location, widget: string, maxlength: 80, required: false }
+      - { name: country, label: Country, widget: string, maxlength: 60, required: false, hint: "The country the photo was taken in, such as Malta. Photography groups photos by country; photos without one are shown under Nature & moments." }
       - name: featured
         label: Feature on the home page
         widget: boolean
         default: false
         required: false
-        hint: Featured photos appear in the photography strip on the home page.
+        hint: Featured photos appear as postcards on the home page (the first three that have a country).
       - { name: hidden, label: Hide from site, widget: boolean, default: false, required: false }
 
 singletons:
@@ -569,14 +604,32 @@ singletons:
     editor:
       preview: false
     fields:
-      - name: uiux
-        label: UI/UX
+      - name: graphicDesign
+        label: Brand identity & logos
         widget: object
         fields:
           - { name: title, label: Name, widget: string, maxlength: 40 }
           - { name: description, label: One line about it, widget: text, maxlength: 200 }
-      - name: graphicDesign
-        label: Graphic design
+      - name: posters
+        label: Posters & illustration
+        widget: object
+        fields:
+          - { name: title, label: Name, widget: string, maxlength: 40 }
+          - { name: description, label: One line about it, widget: text, maxlength: 200 }
+      - name: invitations
+        label: Invitations
+        widget: object
+        fields:
+          - { name: title, label: Name, widget: string, maxlength: 40 }
+          - { name: description, label: One line about it, widget: text, maxlength: 200 }
+      - name: uiux
+        label: UI/UX design
+        widget: object
+        fields:
+          - { name: title, label: Name, widget: string, maxlength: 40 }
+          - { name: description, label: One line about it, widget: text, maxlength: 200 }
+      - name: aiVisuals
+        label: AI visuals & social
         widget: object
         fields:
           - { name: title, label: Name, widget: string, maxlength: 40 }

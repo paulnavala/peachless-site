@@ -1,7 +1,9 @@
 ---
-// "What I do" as an editorial index: one large row per craft. On wide screens
-// with a fine pointer, a preview of the work appears beside the row on hover or
-// focus; elsewhere it is a small thumbnail that is always there.
+// "What I make, slice by slice": one numbered row per kind of work. On a wide
+// screen a sample of that kind slides in behind the right of the row on hover or
+// focus: three logos on the peach gradient, one poster, or one picture that melts
+// into the band. Every row shows a different project. A kind with no work yet
+// says so and links nowhere, so no row leads to an empty page.
 import type { DisciplineEntry } from '../../lib/pages';
 import Media from '../ui/Media.astro';
 import Icon from '../ui/Icon.astro';
@@ -10,181 +12,296 @@ interface Props {
   entries: DisciplineEntry[];
 }
 const { entries } = Astro.props;
+const number = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <ol class="disciplines" role="list">
   {
-    entries.map((entry, i) => (
-      <li class="discipline card" data-reveal style={{ '--reveal-index': i, ...entry.theme }}>
-        <h3 class="discipline__title">
-          <a class="card__link" href={entry.href}>
-            {entry.title}
-          </a>
-        </h3>
-        <p class="discipline__text">{entry.description}</p>
-        <p class="discipline__count">{entry.count}</p>
-        <span class="discipline__arrow" aria-hidden="true">
-          <Icon name="arrow-right" />
-        </span>
-        {entry.image && (
-          <div class="discipline__preview card__media" data-panel={entry.image.panel}>
-            <Media image={entry.image.image} alt="" sizes="(min-width: 64em) 13rem, 5rem" fit={entry.image.fit} />
+    entries.map((entry, i) => {
+      const live = entry.total > 0;
+      const peek = live ? entry.peek : undefined;
+      return (
+        <li class:list={['discipline', { card: live, 'discipline--soon': !live }]} data-reveal style={{ '--reveal-index': i }}>
+          {peek && (
+            <div class:list={['discipline__peek', `discipline__peek--${peek.kind}`]} aria-hidden="true">
+              {peek.kind === 'logos' ? (
+                peek.images.map((image) => <Media image={image} alt="" sizes="6rem" fit="contain" />)
+              ) : peek.kind === 'poster' ? (
+                <span class="discipline__poster" style={{ aspectRatio: `${peek.image.width} / ${peek.image.height}` }}>
+                  <Media image={peek.image} alt="" sizes="8rem" />
+                </span>
+              ) : (
+                <Media image={peek.image} alt="" sizes="(min-width: 64em) 40rem, 50vw" />
+              )}
+            </div>
+          )}
+          <span class="discipline__num" aria-hidden="true">{number(i)}</span>
+          <div class="discipline__text">
+            <h3 class="discipline__title">{live ? <a class="card__link" href={entry.href}>{entry.title}</a> : entry.title}</h3>
+            <p class="discipline__desc">{entry.description}</p>
           </div>
-        )}
-      </li>
-    ))
+          <p class="discipline__count">{live ? entry.count : 'Coming soon'}</p>
+          {live && (
+            <span class="discipline__arrow" aria-hidden="true">
+              <Icon name="arrow-right" />
+            </span>
+          )}
+        </li>
+      );
+    })
   }
 </ol>
 
 <style>
   .disciplines {
     margin: 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .discipline {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 4.5rem;
-    grid-template-areas:
-      'title preview'
-      'text preview'
-      'count count';
-    align-items: start;
-    gap: var(--space-3xs) var(--space-s);
-    padding-block: var(--space-m);
     border-top: 1px solid var(--color-border);
   }
 
-  .discipline__title {
-    grid-area: title;
-    font-size: var(--text-display-2);
-    font-weight: var(--weight-display);
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-heading);
+  .discipline {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num text arrow'
+      'num count arrow';
+    align-items: center;
+    gap: var(--space-3xs) var(--space-s);
+    min-height: 8.75rem;
+    padding: var(--space-m) var(--space-2xs);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* A soft peach light from the right while the row is pointed at. */
+  .discipline::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--clay) 14%, transparent));
+    opacity: 0;
+  }
+
+  .discipline.card:is(:hover, :focus-within)::before {
+    opacity: 1;
+  }
+
+  .discipline__num {
+    grid-area: num;
+    align-self: start;
+    padding-block-start: 0.6em;
+    font-size: var(--text-small);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--clay);
   }
 
   .discipline__text {
     grid-area: text;
-    max-width: 40ch;
+    display: grid;
+    gap: var(--space-2xs);
+    max-width: 40rem;
+  }
+
+  .discipline__title {
+    font-size: var(--text-h2);
+    font-weight: var(--weight-display);
+    line-height: 1;
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .discipline__desc {
     color: var(--color-text-secondary);
   }
 
   .discipline__count {
     grid-area: count;
-    margin-block-start: var(--space-2xs);
+    justify-self: start;
     font-size: var(--text-small);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-secondary);
+  }
+
+  .discipline--soon .discipline__title {
+    color: var(--color-text-muted);
+  }
+
+  .discipline--soon .discipline__count {
+    padding: 0.35em 0.9em;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-pill);
     font-weight: var(--weight-medium);
-    color: var(--color-accent-text);
+    color: var(--color-text-muted);
   }
 
   .discipline__arrow {
-    display: none;
+    pointer-events: none;
     grid-area: arrow;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
   }
 
-  .discipline__preview {
-    grid-area: preview;
-    --ratio: 1;
-    --panel-pad: 14%;
-    border-radius: var(--radius-md);
+  .discipline.card:is(:hover, :focus-within) .discipline__arrow {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
   }
 
-  .discipline__preview :global(picture) {
-    height: 100%;
+  .discipline__peek {
+    display: none;
   }
 
-  .discipline:is(:hover, :focus-within) .discipline__title {
-    color: var(--color-link-hover);
-  }
-
-  @media (min-width: 64em) {
-    /* The title column never narrows below its longest word, so a title like
-       "Photography" can't break mid-word. */
+  @media (min-width: 48em) {
     .discipline {
-      grid-template-columns: minmax(min-content, 5fr) minmax(0, 4fr) 13rem minmax(7rem, auto) 2.75rem;
-      grid-template-areas: 'title text preview count arrow';
-      align-items: center;
+      grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+      grid-template-areas: 'num text count arrow';
       column-gap: var(--space-m);
-      padding-block: var(--space-l);
+      padding-inline: var(--space-s);
+    }
+
+    .discipline__num {
+      align-self: center;
+      padding: 0;
+    }
+
+    /* The words keep to the left half, so the sample behind the right half never
+       runs under them. */
+    .discipline__text {
+      max-width: min(40rem, 46%);
+      min-width: min-content;
     }
 
     .discipline__count {
       justify-self: end;
-      margin-block-start: 0;
     }
 
     .discipline__arrow {
-      display: grid;
-      place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-pill);
+      width: 3.25rem;
+      height: 3.25rem;
     }
 
-    .discipline__arrow :global(svg) {
-      width: 1.1rem;
-      height: 1.1rem;
-    }
-
-    .discipline:is(:hover, :focus-within) .discipline__arrow {
-      background: var(--espresso);
-      border-color: var(--espresso);
-      color: var(--linen);
-    }
-
-    .discipline__preview {
-      --ratio: 4 / 3;
-      position: relative;
-      z-index: var(--z-raised);
-      margin-block: calc(-1 * var(--space-m));
-      box-shadow: var(--shadow-md);
+    /* The sample, behind the right half of the row. */
+    .discipline__peek {
+      display: block;
+      position: absolute;
+      inset: 0 0 0 auto;
+      z-index: -1;
+      width: 50%;
+      overflow: clip;
+      -webkit-mask-image: linear-gradient(90deg, transparent, rgb(var(--espresso-rgb) / 0.6) 38%, var(--ink-black) 78%);
+      mask-image: linear-gradient(90deg, transparent, rgb(var(--espresso-rgb) / 0.6) 38%, var(--ink-black) 78%);
       pointer-events: none;
     }
+
+    .discipline__peek--image :global(picture) {
+      height: 100%;
+    }
+
+    /* Darkest at the words, warming to peach at the edge. */
+    .discipline__peek--image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 60%, rgb(var(--espresso-rgb) / 0.45)),
+        linear-gradient(90deg, rgb(var(--espresso-rgb) / 0.6), rgb(var(--espresso-rgb) / 0.25) 55%, color-mix(in srgb, var(--clay) 22%, transparent));
+    }
+
+    /* Logos and posters sit on the peach gradient, clear of the arrow. */
+    .discipline__peek--logos,
+    .discipline__peek--poster {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-m);
+      padding-inline-end: 12rem;
+      background: radial-gradient(60% 90% at 80% 50%, var(--clay-light), var(--clay) 70%, var(--terracotta));
+    }
+
+    .discipline__peek--logos > :global(*) {
+      flex: none;
+      width: 5.5rem;
+      height: 5.5rem;
+    }
+
+    .discipline__poster {
+      flex: none;
+      height: 80%;
+      overflow: clip;
+      box-shadow: var(--shadow-md);
+    }
+
+    .discipline__peek--logos :global(picture),
+    .discipline__poster :global(picture) {
+      height: 100%;
+    }
+
+    /* Dark at the words and again under the count and arrow, so both stay readable. */
+    .discipline__peek--logos::after,
+    .discipline__peek--poster::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgb(var(--espresso-rgb) / 0.5), transparent 45% 62%, rgb(var(--espresso-rgb) / 0.55));
+    }
   }
 
-  /* Hover devices: the preview waits for the row. Hidden with opacity (not a
-     clip), so its lazy image still loads before the first hover. */
-  @media (min-width: 64em) and (hover: hover) and (pointer: fine) {
-    .discipline__preview {
+  /* With a mouse the sample waits for the row; it is hidden with opacity (not a
+     clip), so its lazy images still load before the first hover. */
+  @media (min-width: 48em) and (hover: hover) and (pointer: fine) {
+    .discipline__peek {
       opacity: 0;
-      scale: 0.9;
-      rotate: -4deg;
+      translate: 1.75rem 0;
     }
 
-    .discipline:is(:hover, :focus-within) .discipline__preview {
+    .discipline:is(:hover, :focus-within) .discipline__peek {
       opacity: 1;
-      scale: 1;
-      rotate: -2deg;
+      translate: 0 0;
     }
   }
 
-  /* Colour changes fade for every pointer; the travelling title and the
-     floating preview are for a fine pointer on a wide screen. */
+  @media (hover: none) and (min-width: 48em) {
+    .discipline__peek {
+      opacity: 0.9;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .discipline__title,
+    .discipline::before,
+    .discipline__text,
     .discipline__arrow {
       transition:
-        color var(--duration-fast) var(--ease-standard),
-        background-color var(--duration-fast) var(--ease-standard),
-        border-color var(--duration-fast) var(--ease-standard),
-        translate var(--duration-base) var(--ease-out);
+        opacity var(--duration-slow) var(--ease-out),
+        translate var(--duration-slow) var(--ease-out),
+        background-color var(--duration-base) var(--ease-standard),
+        border-color var(--duration-base) var(--ease-standard),
+        color var(--duration-base) var(--ease-standard);
+    }
+
+    .discipline__peek {
+      transition:
+        opacity var(--duration-slow) var(--ease-out),
+        translate var(--duration-slow) var(--ease-out);
+    }
+
+    .discipline__peek--image :global(.media) {
+      scale: 1.08;
+    }
+
+    .discipline:is(:hover, :focus-within) .discipline__peek--image :global(.media) {
+      scale: 1;
+    }
+
+    .discipline.card:is(:hover, :focus-within) .discipline__text {
+      translate: 0.6rem 0;
     }
 
     .discipline:is(:hover, :focus-within) .discipline__arrow :global(.icon) {
       translate: var(--nudge, none);
-    }
-  }
-
-  @media (min-width: 64em) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .discipline__preview {
-      transition:
-        opacity var(--duration-base) var(--ease-out),
-        scale var(--duration-slow) var(--ease-out),
-        rotate var(--duration-slow) var(--ease-out);
-    }
-
-    .discipline:is(:hover, :focus-within) .discipline__title {
-      translate: 0.35rem 0;
     }
   }
 </style>
