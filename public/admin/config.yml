@@ -50,7 +50,7 @@ collections:
   - name: projects
     label: Projects
     label_singular: project
-    description: Your portfolio. Every project gets its own page and appears on the Work page. Drag projects to change their order.
+    description: Your portfolio. Every project appears on the Work page, and has a page of its own unless it’s a small tile. Drag projects to change their order.
     icon: design_services
     folder: src/content/projects
     path: '{{slug}}/index'
@@ -61,7 +61,7 @@ collections:
     identifier_field: title
     slug:
       editable: [create]
-      hint: The project’s web address, e.g. peachless.design/projects/fish-seafood. It can’t be changed later.
+      hint: The project’s web address, e.g. peachless.design/projects/passinvite. It can’t be changed later.
       pattern:
         - '^(?!(graphic-design|posters|invitations|ai-visuals|uiux|ui-ux|logo-design|guidelines|index|all|page|projects|tools)$)[a-z0-9]+(?:-[a-z0-9]+)*$'
         - Use lowercase letters, numbers and dashes — and not the name of a site page.
@@ -140,7 +140,7 @@ collections:
         widget: select
         multiple: true
         required: false
-        hint: Shown on the project page. Each one also adds the project to that tool’s “Made with” filter on the Work page.
+        hint: Shown on the project page, where each one links to everything you’ve made with it.
         options:
           - { label: Figma, value: figma }
           - { label: Figma Make, value: figma-make }
@@ -161,7 +161,7 @@ collections:
             label: Image
             widget: image
             choose_url: false
-            hint: At least 1600 px wide. For a logo, a transparent PNG or an SVG.
+            hint: Best at 2400 × 1800 px, so the cards don’t crop it. A tall poster can be 1600 px wide. For a logo, a transparent PNG or an SVG.
           - name: alt
             label: Describe the image
             widget: string
@@ -173,7 +173,7 @@ collections:
             default: none
             required: false
             options:
-              - { label: None — the image fills the card, value: none }
+              - { label: 'None (photos, screenshots and posters)', value: none }
               - { label: Project colour (a soft tint), value: accent }
               - { label: Linen, value: linen }
               - { label: Paper, value: paper }
@@ -182,11 +182,11 @@ collections:
               - { label: Espresso (dark), value: espresso }
             hint: For logos and other artwork with a transparent background. “Project colour” is a soft tint of the colour you choose under Project colour.
           - name: original
-            label: Original colours (shown on hover)
+            label: Original colours
             widget: image
             choose_url: false
             required: false
-            hint: For a logo whose cover is in the peachless colours. People see its own colours when they hover over it or reach it with the keyboard.
+            hint: Only for a logo you’ve redrawn in the peachless colours. Add it here in its own colours. The home page’s list of what you make shows the peachless version, and everywhere else shows this one.
           - name: originalPanel
             label: Background behind the original colours
             widget: select
@@ -208,20 +208,20 @@ collections:
             required: false
             options:
               - { label: Fill the card (photos and screenshots), value: cover }
-              - { label: Show the whole image (logos), value: contain }
+              - { label: Show the whole image (logos and posters), value: contain }
       - name: accent
         label: Project colour
         widget: color
         allowInput: true
         required: false
-        hint: A colour from the project’s own brand, usually the main colour of its logo. The site makes soft tints from it for the top of the project page, its card and the “Next project” band, and always keeps the text readable. Leave it empty for the site’s peach tones.
+        hint: For a logo, its main colour. The site makes a soft tint of it to go behind the logo, wherever its background is set to “Project colour”. Everything else keeps the site’s peach tones. Leave it empty if the project has no logo.
         pattern: ['^#[0-9A-Fa-f]{6}$', 'Use a six-digit hex colour, like #D29A84']
       - name: featured
         label: Feature on the home page
         widget: boolean
         default: false
         required: false
-        hint: Featured projects appear under “Selected work” on the home page.
+        hint: Featured projects become the tilted cards on the home page. Three look best. A small tile can’t be one, because it has no page.
       - name: compact
         label: Show as a small tile
         widget: boolean
@@ -523,9 +523,9 @@ singletons:
         choose_url: false
         media_folder: images
         public_folder: images
-        hint: A tall photo, shown at 4:5 on the About page and the home page. At least 1200 px wide.
+        hint: A tall photo, shown at 4:5 on the About page. At least 1200 px wide.
       - { name: portraitAlt, label: Describe the portrait, widget: string, maxlength: 200 }
-      - { name: tagline, label: Tagline, widget: string, maxlength: 120, hint: Shown in the footer and the mobile menu. }
+      - { name: tagline, label: Tagline, widget: string, maxlength: 120, hint: Shown at the bottom of the menu on phones. }
       - name: nav
         label: Menu
         label_singular: menu item
