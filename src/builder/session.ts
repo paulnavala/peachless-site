@@ -14,7 +14,7 @@ import { claimTab, clearLocal, readLocal, writeLocal, type LocalPage } from './l
 import { canSignIn, readToken, signIn } from './persist/auth';
 import { DemoBackend } from './persist/demo';
 import { GithubBackend } from './persist/github';
-import { mergeObject, mergePage, type MergeConflict } from './persist/merge';
+import { idsFrom, mergeObject, mergePage, type MergeConflict } from './persist/merge';
 import { BackendError, DRAFT_BRANCH, REPO, type Backend, type DraftInfo, type DraftStatus, type FileChange, type RepoSnapshot } from './persist/types';
 import { blocksOf, dirtyPages, dirtySite, loadPages, loadSite, markSaved, page, pageUrl, PROJECT, state, type RawPage, type RawSection, type RawSite } from './store';
 import { validatePage, validateProject, type Problem } from './validate';
@@ -69,6 +69,9 @@ const fail = (error: unknown) => {
   session.details = String((error as { details?: string }).details ?? error);
 };
 
+/** A case study's blocks as sections. Their file gives them no ids, so each starts with its place for one. */
+const sectionsFrom = (blocks: Record<string, unknown>[] = []) => blocks.map((block, i) => ({ id: `block-${i}`, ...block }) as RawSection);
+
 function pagesFrom(files: RepoSnapshot['files']) {
   return Object.values(files).flatMap((file) => {
     const id = PAGE_FILE.exec(file.path)?.[1];
@@ -78,8 +81,7 @@ function pagesFrom(files: RepoSnapshot['files']) {
     const doc = parse(file.text) as { title: string; compact?: boolean; blocks?: Record<string, unknown>[] };
     // A logo shown as a small tile has no page, so there is no case study to edit.
     if (doc.compact) return [];
-    const sections = (doc.blocks ?? []).map((block, i) => ({ id: `block-${i}`, ...block }) as RawSection);
-    return [{ id: `${PROJECT}${project}`, path: file.path, raw: { title: doc.title, story: true, sections }, project: doc }];
+    return [{ id: `${PROJECT}${project}`, path: file.path, raw: { title: doc.title, story: true, sections: sectionsFrom(doc.blocks) }, project: doc }];
   });
 }
 
@@ -91,11 +93,19 @@ function restoreLocal(current: RepoSnapshot): void {
     const entry = state.pages[id];
     if (!entry) {
       state.pages[id] = { id, path: work.path, raw: work.raw, saved: '' };
-    } else if (local.headOid === current.headOid) {
+      continue;
+    }
+    const base = JSON.parse(work.base || '{}');
+    if (entry.raw.story) {
+      // A place in the file isn't an id to compare by, so blocks take the ones this work knows them by.
+      entry.raw.sections = idsFrom(base.sections ?? [], entry.raw.sections);
+      entry.saved = JSON.stringify(entry.raw);
+    }
+    if (local.headOid === current.headOid) {
       entry.raw = work.raw;
     } else {
       // Where a merge can't decide, it keeps what's here: this work is the editor's.
-      const merged = mergePage(JSON.parse(work.base || '{}'), work.raw as unknown as Record<string, unknown>, entry.raw as unknown as Record<string, unknown>);
+      const merged = mergePage(base, work.raw as unknown as Record<string, unknown>, entry.raw as unknown as Record<string, unknown>);
       entry.raw = merged.merged as unknown as RawPage;
     }
   }
@@ -350,7 +360,8 @@ function restoreDocument(path: string, doc: Record<string, unknown>): void {
     const entry = state.pages[`${PROJECT}${project}`];
     if (!entry) return;
     entry.project = doc;
-    entry.raw.sections = (doc.blocks as Record<string, unknown>[]).map((block, i) => ({ id: `block-${i}`, ...block }) as RawSection);
+    // Under the ids the live blocks have here, so the two can be merged again later.
+    entry.raw.sections = idsFrom(entry.raw.sections, sectionsFrom(doc.blocks as Record<string, unknown>[]));
   } else if (state.site) {
     state.site.raw = doc as unknown as RawSite;
   }

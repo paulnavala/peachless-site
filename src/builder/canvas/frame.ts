@@ -12,6 +12,9 @@
  * dead document behind for anything still holding it, and doing this crashed WebKit
  * in testing however carefully the old document was let go of. A new frame can't.
  */
+import { parse } from 'yaml';
+import { BUILT_FILES } from '../persist/types';
+
 export const FRAME_SANDBOX = 'allow-same-origin';
 
 /**
@@ -69,5 +72,15 @@ export async function pageExists(url: string): Promise<boolean> {
     return (await fetch(url, { method: 'HEAD' })).ok;
   } catch {
     return false;
+  }
+}
+
+/** The blocks a case study's built page was made from, in order. Null when the build can't say. */
+export async function builtBlocks(path: string): Promise<Record<string, unknown>[] | null> {
+  try {
+    const { files } = (await (await fetch(BUILT_FILES)).json()) as { files: Record<string, string> };
+    return (parse(files[path]) as { blocks?: Record<string, unknown>[] }).blocks ?? null;
+  } catch {
+    return null;
   }
 }

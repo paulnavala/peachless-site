@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { APIRequestContext, Page } from '@playwright/test';
+import { parse, stringify } from 'yaml';
 import { DRAFT_BRANCH, PREVIEW_CHECK, REPO, TEST_CHECK } from '../../src/builder/persist/types';
 import { createFakeGithub, fakeAccount, FAKE_TOKEN, routeFakeGithub, type FakeGithub } from './fake-github';
 import { expect, test } from './fixtures';
-import { publishedProjects } from './content';
+import { publishedProjects, storyProjects } from './content';
 
 /**
  * Saving and publishing, against a fake GitHub that holds real state and refuses
@@ -376,6 +377,132 @@ test.describe('keeping work safe', () => {
       .poll(() => elsewhere.locator('.canvas__frame').evaluate((f, sel) => (f as HTMLIFrameElement).contentDocument!.querySelector(sel)?.textContent, HEADING_IN_FRAME))
       .toBe('Saved here.');
     await elsewhere.close();
+  });
+
+  test.describe('of a case study', () => {
+    const count = (blocks: { type: string }[], type: string) => blocks.filter((b) => b.type === type).length;
+    const project = storyProjects().find((p) => count(p.data.blocks, 'text') >= 2 && count(p.data.blocks, 'gallery') >= 1)!;
+    const path = `src/content/projects/${project?.id}/index.yaml`;
+    const places = (type: string) => project.data.blocks.flatMap((b, i) => (b.type === type ? [i] : []));
+    test.skip(!project, 'no case study with two texts and a gallery');
+
+    type Block = Record<string, unknown>;
+    const blocksIn = (fake: FakeGithub, branch: string): Block[] => parse(fake.read(branch, path)!).blocks;
+    /** Changes the project's file on the live site, as a save in the admin does. */
+    const inAdmin = (fake: FakeGithub, fields: Record<string, unknown>) =>
+      fake.push(REPO.main, { [path]: stringify({ ...parse(fake.read(REPO.main, path)!), ...fields }) });
+
+    const UNSAVED = 'Unsaved changes, kept on this computer';
+    const keptHere = async (page: Page) => {
+      await expect(page.getByText(UNSAVED)).toBeVisible();
+      await page.waitForTimeout(600);
+    };
+
+    const openStory = async (page: Page) => {
+      await page.waitForFunction(() => !document.querySelector('.canvas__status') && document.querySelector('.overlay'));
+      await page.getByRole('tab', { name: 'Pages' }).click();
+      await page.getByRole('button', { name: project.data.title, exact: true }).click();
+      await expect(page.locator('.canvas__status')).toHaveCount(0);
+      await page.getByRole('tab', { name: 'Layers' }).click();
+    };
+
+    /** What the canvas shows of each block: its kind, its words and its pictures. */
+    const shown = (page: Page) =>
+      page.locator('.canvas__frame').evaluate((f) =>
+        [...((f as HTMLIFrameElement).contentDocument?.querySelectorAll('.story > [data-section]') ?? [])].map((el) => ({
+          kind: el.classList[0],
+          words: el.textContent!.replace(/\s+/g, ' ').trim(),
+          pictures: [...el.querySelectorAll('img')].map((img) => img.getAttribute('src')),
+        }))
+      );
+
+    test('a saved draft reopens with every block where it was left', async ({ page, request }) => {
+      const fake = await githubWith(request);
+      await openBuilder(page, fake);
+      await openStory(page);
+      // One of each: a gallery moved to the top, a text deleted, and another added.
+      for (let i = places('gallery')[0]; i > 0; i--) await page.locator('.layer').nth(i).getByRole('button', { name: /up$/ }).click();
+      await page.locator('.layer__name', { hasText: /^Text/ }).first().click();
+      await page.getByRole('toolbar').getByRole('button', { name: 'Delete' }).click();
+      await page.getByRole('tab', { name: 'Add' }).click();
+      await page.locator('.item', { hasText: 'Text' }).click();
+      await page.getByLabel('Chapter heading').fill('Added in this draft');
+      await expect.poll(async () => (await shown(page)).some(({ words }) => words.startsWith('Added in this draft'))).toBe(true);
+      const left = await shown(page);
+      expect(left).toHaveLength(project.data.blocks.length);
+
+      await save(page);
+      await expect(preview(page)).toBeVisible();
+      await page.reload();
+      await openStory(page);
+      await expect.poll(() => shown(page)).toEqual(left);
+    });
+
+    test('unsaved work is combined with what was moved, deleted and added in the admin', async ({ page, request }) => {
+      const fake = await githubWith(request);
+      await openBuilder(page, fake);
+      await openStory(page);
+      const [first, second] = places('text');
+      await page.locator('.layer__name').nth(second).click();
+      await page.getByLabel('Chapter heading').fill('Edited here');
+      await keptHere(page);
+
+      const blocks = blocksIn(fake, REPO.main);
+      const gallery = blocks[places('gallery')[0]];
+      const rest = blocks.filter((block, i) => i !== first && block !== gallery);
+      const theirs = [gallery, ...rest, { type: 'text', heading: 'Added in the admin', body: 'Words.' }];
+      inAdmin(fake, { blocks: theirs });
+      await page.reload();
+      await openStory(page);
+      await save(page);
+      await expect(preview(page)).toBeVisible();
+      expect(blocksIn(fake, DRAFT_BRANCH)).toEqual(theirs.map((block) => (block === blocks[second] ? { ...block, heading: 'Edited here' } : block)));
+    });
+
+    test('a draft combined with the live site can be combined again', async ({ page, request }) => {
+      const fake = await githubWith(request);
+      await openBuilder(page, fake);
+      await openStory(page);
+      const [text, gallery] = [places('text')[0], places('gallery')[0]];
+      await page.locator('.layer__name').nth(text).click();
+      await page.getByRole('toolbar').getByRole('button', { name: 'Delete' }).click();
+      await save(page);
+      await expect(publish(page)).toBeEnabled();
+      inAdmin(fake, { summary: 'Changed in the admin.' });
+      await publish(page).click();
+      await expect(page.getByText('Your changes are combined with it')).toBeVisible();
+      await keptHere(page);
+
+      const blocks = blocksIn(fake, REPO.main);
+      inAdmin(fake, { blocks: blocks.filter((_, i) => i !== gallery) });
+      await page.reload();
+      await openStory(page);
+      await save(page);
+      await expect(preview(page)).toBeVisible();
+      expect(blocksIn(fake, DRAFT_BRANCH)).toEqual(blocks.filter((_, i) => i !== gallery && i !== text));
+    });
+
+    test('work that’s back, and typed back to what it was, leaves nothing to save', async ({ page, request }) => {
+      const fake = await githubWith(request);
+      await openBuilder(page, fake);
+      await openStory(page);
+      await page.locator('.layer').nth(1).getByRole('button', { name: /up$/ }).click();
+      await save(page);
+      await expect(preview(page)).toBeVisible();
+      const blocks = blocksIn(fake, DRAFT_BRANCH);
+      const text = blocks.findIndex(({ type, heading }) => type === 'text' && heading);
+      const heading = page.getByLabel('Chapter heading');
+      await page.locator('.layer__name').nth(text).click();
+      await heading.fill('Not this after all');
+      await keptHere(page);
+
+      await page.reload();
+      await openStory(page);
+      await page.locator('.layer__name').nth(text).click();
+      await expect(heading).toHaveValue('Not this after all');
+      await heading.fill(String(blocks[text].heading));
+      await expect(page.getByText(UNSAVED)).toHaveCount(0);
+    });
   });
 
   test('a second tab is told to use the first', async ({ page, context, request }) => {

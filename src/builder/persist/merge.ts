@@ -7,7 +7,7 @@
  * `conflicts` says so, so the result is always a whole document.
  */
 import type { SectionType } from '../../lib/content-schema';
-import { SECTIONS } from '../../lib/section-catalogue';
+import { BLOCKS, SECTIONS, type BlockType } from '../../lib/section-catalogue';
 
 type Doc = Record<string, unknown>;
 
@@ -34,6 +34,45 @@ export function same(a: unknown, b: unknown): boolean {
   return false;
 }
 
+type Likeness = (a: Doc, b: Doc) => boolean;
+
+const unchanged: Likeness = (a, b) => same({ ...a, id: undefined }, { ...b, id: undefined });
+
+/**
+ * The same block under new words: its pictures, colours or link still tell it, as
+ * only the admin changes those. A block that is all words has to share some, and who
+ * said a quote isn't enough.
+ */
+const recognisable: Likeness = (a, b) => {
+  if (a.type !== b.type) return false;
+  const words = BLOCKS[a.type as BlockType]?.fields.map((field) => field.key) ?? [];
+  const rest = Object.keys({ ...a, ...b }).filter((key) => !['id', 'type', ...words].includes(key));
+  if (rest.length) return rest.every((key) => same(a[key], b[key]));
+  return words.some((key) => key !== 'attribution' && !!a[key] && a[key] === b[key]);
+};
+
+const sameType: Likeness = (a, b) => a.type === b.type;
+
+/**
+ * Finds each block of a case study in an earlier version of it. Blocks have no ids in
+ * their file, and a place says nothing once one was moved, added or deleted, so they
+ * go by what's in them, the surest pairs first. `nearest` then pairs what's left by
+ * type, for when a rough match beats none.
+ */
+export function pairBlocks<A extends Doc, B extends Doc>(earlier: readonly A[], later: readonly B[], nearest = false): Map<B, A> {
+  const pairs = new Map<B, A>();
+  const left = new Set(earlier);
+  for (const alike of nearest ? [unchanged, recognisable, sameType] : [unchanged, recognisable]) {
+    for (const block of later) {
+      const match = pairs.has(block) ? undefined : [...left].find((other) => alike(other, block));
+      if (!match) continue;
+      pairs.set(block, match);
+      left.delete(match);
+    }
+  }
+  return pairs;
+}
+
 const capitalised = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 function clash(name: string, ours: unknown, theirs: unknown): string {
@@ -55,8 +94,12 @@ function pick(base: unknown, ours: unknown, theirs: unknown): { value: unknown; 
   return { value: ours, clashed: true };
 }
 
-const lengthsMatch = (lists: unknown[]): lists is unknown[][] =>
-  lists.every(Array.isArray) && lists.every((list) => (list as unknown[]).length === (lists[0] as unknown[]).length);
+/** Nothing was moved, added or deleted, so blocks can be matched by their place. */
+function inStep(base: unknown, side: unknown): boolean {
+  if (!Array.isArray(base) || !Array.isArray(side) || base.length !== side.length) return false;
+  const pairs = pairBlocks(base, side, true);
+  return side.every((block, i) => pairs.get(block) === base[i]);
+}
 
 // A block's type decides its fields, so its keys don't merge one by one.
 function mergeBlocks(base: unknown[], ours: unknown[], theirs: unknown[], conflicts: MergeConflict[]): unknown[] {
@@ -78,7 +121,7 @@ function mergeKeys(base: Doc, ours: Doc, theirs: Doc, at: readonly string[], con
     let result = value;
     if (clashed && isDoc(o) && isDoc(t)) {
       result = mergeKeys(isDoc(b) ? b : {}, o, t, path, conflicts);
-    } else if (clashed && key === 'blocks' && !at.length && lengthsMatch([b, o, t])) {
+    } else if (clashed && key === 'blocks' && !at.length && inStep(b, o) && inStep(b, t)) {
       result = mergeBlocks(b as unknown[], o as unknown[], t as unknown[], conflicts);
     } else if (clashed) {
       conflicts.push({ path: path.join('.'), message: clash(fieldName(path), o, t) });
@@ -88,7 +131,7 @@ function mergeKeys(base: Doc, ours: Doc, theirs: Doc, at: readonly string[], con
   return merged;
 }
 
-/** Key by key, for site.yaml and project files. A project's `blocks` match by index. */
+/** Key by key, for site.yaml and project files. A project's `blocks` merge one by one while they're in step. */
 export function mergeObject<T extends Doc>(base: Doc | null | undefined, ours: T, theirs: Doc): MergeResult<T> {
   const conflicts: MergeConflict[] = [];
   return { merged: mergeKeys(base ?? {}, ours, theirs, [], conflicts) as T, conflicts };
@@ -101,6 +144,12 @@ interface SectionLike extends Doc {
 const sectionsOf = (doc: Doc | null | undefined) => (Array.isArray(doc?.sections) ? (doc.sections as SectionLike[]) : []);
 
 const idsOf = (sections: readonly SectionLike[]) => sections.map((section) => section.id);
+
+/** Gives a case study's blocks the ids they have in an earlier version, so `mergePage` can match the two. */
+export function idsFrom<T extends SectionLike>(earlier: readonly SectionLike[], later: readonly T[]): T[] {
+  const pairs = pairBlocks(earlier, later);
+  return later.map((block) => ({ ...block, id: pairs.get(block)?.id ?? `added-${Math.random().toString(36).slice(2)}` }));
+}
 
 function sectionName(section: Doc | undefined): string {
   const name = SECTIONS[section?.type as SectionType]?.name;
