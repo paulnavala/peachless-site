@@ -16,9 +16,9 @@ import {
   SURFACES,
   TEXT_SIZES,
 } from '../../lib/content-schema';
-import { definitionOf, PAGE_IDS, type FieldDef } from '../../lib/section-catalogue';
+import { PAGE_IDS, type FieldDef } from '../../lib/section-catalogue';
 import { uploadImage } from '../images';
-import { getPath, page, placeElement, selectedElement, selectedSection, setElementField, setField, setPageHidden, state, change, type RawElement, type RawSection } from '../store';
+import { defOf, getPath, page, placeElement, selectedElement, selectedSection, setElementField, setField, setPageHidden, state, change, type RawElement, type RawSection } from '../store';
 import { choiceField, group, numberField, textField, toggleField } from './controls';
 
 const SURFACE_LABELS: Record<(typeof SURFACES)[number], string> = { default: 'Page', paper: 'Paper', blush: 'Blush', inverse: 'Dark' };
@@ -80,12 +80,12 @@ const swap = (items: unknown[], a: number, b: number) => {
 };
 
 function sectionFields(section: RawSection): (VNode | null)[] {
-  return definitionOf(section.type).fields.map((field) => {
+  return defOf(section).fields.map((field) => {
     const value = getPath(section, field.key);
     const set = (next: unknown) => setField(section.id, field.key, next);
     switch (field.kind) {
       case 'toggle':
-        return toggleField({ label: field.label, value: value !== false, onChange: set });
+        return toggleField({ label: field.label, value: typeof value === 'boolean' ? value : !!field.default, onChange: set });
       case 'list':
         // Work's closing links follow whichever view a visitor is on.
         return section.auto && field.key === 'links' ? null : listField(section, field);
@@ -320,7 +320,7 @@ export const Inspector = defineComponent({
           state.device === 'phone' ? group('On phones', phoneFields(s, e)) : group('Position', placementFields(s, e)),
         ];
       } else {
-        const def = definitionOf(s.type);
+        const def = defOf(s);
         content = [
           h('h2', { class: 'panel-title' }, def.name),
           h('p', { class: 'panel-note' }, def.note),

@@ -70,10 +70,11 @@ export function setImageUrl(path: string, url: string): void {
 }
 
 const context = {
-  specimen(section: RawSection, target: Document): Element | null {
+  specimen(section: RawSection, target: Document, story?: boolean): Element | null {
     if (!specimens) return null;
     const id = section.type === 'grid' ? 'specimen-grid-default' : `specimen-${section.type}`;
-    const source = specimens.querySelector(BLOCK_SPECIMENS[section.type] ?? `[data-section="${id}"]`);
+    const selector = story ? BLOCK_SPECIMENS[section.type] : `[data-section="${id}"]`;
+    const source = selector && specimens.querySelector(selector);
     if (!source) return null;
     const copy = target.importNode(source, true) as Element;
     copy.setAttribute('data-section-type', section.type);

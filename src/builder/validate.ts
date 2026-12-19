@@ -70,21 +70,22 @@ function catalogueName(fields: readonly FieldDef[], path: Path): string | undefi
 /** What an issue's path points at: its section, its element, and the field within. */
 function locate(path: Path, raw: unknown) {
   // A case study's blocks read like sections, here and in the builder.
-  const inSection = (path[0] === 'sections' || path[0] === 'blocks') && typeof path[1] === 'number';
+  const story = path[0] === 'blocks';
+  const inSection = (story || path[0] === 'sections') && typeof path[1] === 'number';
   const inElement = inSection && path[2] === 'elements' && typeof path[3] === 'number';
   const list = isDoc(raw) ? (raw.sections ?? raw.blocks) : undefined;
   const sections = Array.isArray(list) ? list : [];
   const section: unknown = inSection ? sections[path[1] as number] : undefined;
   const elements = isDoc(section) && Array.isArray(section.elements) ? section.elements : [];
   const element: unknown = inElement ? elements[path[3] as number] : undefined;
-  return { inSection, inElement, section, element, field: path.slice(inElement ? 4 : inSection ? 2 : 0) };
+  return { story, inSection, inElement, section, element, field: path.slice(inElement ? 4 : inSection ? 2 : 0) };
 }
 
-function fieldName({ inSection, inElement, section, field }: ReturnType<typeof locate>): string {
+function fieldName({ story, inSection, inElement, section, field }: ReturnType<typeof locate>): string {
   const key = field.filter((part) => typeof part === 'string').join('.');
   if (inElement) return ELEMENT_FIELDS[key] ?? spelledOut(key);
   if (!inSection) return PAGE_FIELDS[key] ?? spelledOut(key);
-  const fields = definitionOf(String((section as Doc | undefined)?.type))?.fields ?? [];
+  const fields = definitionOf(String((section as Doc | undefined)?.type), story)?.fields ?? [];
   return catalogueName(fields, field) ?? spelledOut(key);
 }
 

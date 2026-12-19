@@ -17,8 +17,8 @@ import type { RawPage, RawSection } from '../store';
 import { getPath } from '../store';
 
 export interface ReconcileContext {
-  /** A fresh copy of a section from the specimens page, for this document. */
-  specimen(section: RawSection, doc: Document): Element | null;
+  /** A fresh copy of a section from the specimens page, for this document. Story blocks have none, but for text and quote. */
+  specimen(section: RawSection, doc: Document, story?: boolean): Element | null;
   /** The address of an image the site hasn't built, or null to keep what's there. */
   imageUrl(path: string): string | null;
 }
@@ -97,12 +97,32 @@ function applyTagline(root: Element, section: RawSection): boolean {
   return true;
 }
 
-function applyFields(root: Element, section: RawSection): boolean {
+function applyFields(root: Element, section: RawSection, story?: boolean): boolean {
   let complete = section.type !== 'hero' || applyTagline(root, section);
-  for (const field of definitionOf(section.type).fields) {
+  for (const field of definitionOf(section.type, story).fields) {
     if (!applyField(root, field, section)) complete = false;
   }
   return complete;
+}
+
+/**
+ * Writes back a heading or caption the page left out of a story block that has no
+ * specimen to copy, with the markup its component would have made.
+ */
+function addWords(block: Element, section: RawSection): void {
+  const add = (key: 'heading' | 'caption', tag: string, className: string) => {
+    if (isEmpty(section[key]) || block.querySelector(`[data-field="${key}"]`)) return;
+    const el = block.ownerDocument.createElement(tag);
+    el.className = className;
+    el.setAttribute('data-field', key);
+    // Astro ties a component's styles to an attribute that all its elements carry.
+    for (const name of block.getAttributeNames()) if (name.startsWith('data-astro-cid-')) el.setAttribute(name, '');
+    if (key === 'heading') block.prepend(el);
+    else block.append(el);
+  };
+  add('heading', 'h2', 'block-heading');
+  if (block.tagName === 'FIGURE') add('caption', 'figcaption', 'block-caption');
+  else add('caption', 'p', 'logo-block__caption');
 }
 
 /**
@@ -274,7 +294,7 @@ export function reconcile(doc: Document, page: RawPage, ctx: ReconcileContext): 
 
   visible.forEach((section, i) => {
     const fresh = () => {
-      const copy = ctx.specimen(section, doc);
+      const copy = ctx.specimen(section, doc, page.story);
       if (copy) adopt(copy, section);
       return copy;
     };
@@ -283,15 +303,17 @@ export function reconcile(doc: Document, page: RawPage, ctx: ReconcileContext): 
 
     // A built section may lack the markup for a field that has since been filled
     // in. Specimens have every field, so swap in a whole one and fill it.
-    const fieldsFit = applyFields(el, section);
+    const fieldsFit = applyFields(el, section, page.story);
     if (!applyLists(el, section) || !fieldsFit) {
       const whole = fresh();
       if (whole) {
         el.replaceWith(whole);
         el = whole;
-        applyFields(el, section);
-        applyLists(el, section);
+      } else if (page.story) {
+        addWords(el, section);
       }
+      applyFields(el, section, page.story);
+      applyLists(el, section);
     }
     if (!page.story) applyRoot(el, section);
     if (section.type === 'grid') applyGrid(el, section, ctx, i === 0, i === 0);

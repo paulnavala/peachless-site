@@ -4,7 +4,8 @@ import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { plainPageSchema, SECTION_TYPES, type SectionType } from '../../src/lib/content-schema';
 import { checkPage } from '../../src/lib/page-rules';
-import { allowedOn, coreSections, PAGE_IDS, SECTIONS } from '../../src/lib/section-catalogue';
+import { allowedOn, BLOCKS, coreSections, definitionOf, PAGE_IDS, SECTIONS } from '../../src/lib/section-catalogue';
+import { SAMPLES } from '../../src/lib/section-samples';
 
 const PAGES = join(__dirname, '..', '..', 'src', 'content', 'pages');
 const pages = Object.fromEntries(PAGE_IDS.map((id) => [id, parse(readFileSync(join(PAGES, id, 'index.yaml'), 'utf8'))]));
@@ -25,6 +26,21 @@ describe('the site’s own pages', () => {
 describe('the catalogue', () => {
   it('describes every section type', () => {
     expect(Object.keys(SECTIONS).sort()).toEqual([...SECTION_TYPES].sort());
+  });
+
+  it('starts every switch where the schema does, so it never shows the opposite', () => {
+    const switches = SECTION_TYPES.flatMap((type) => SECTIONS[type].fields.filter((f) => f.kind === 'toggle').map((field) => ({ type, field })));
+    expect(switches.length).toBeGreaterThan(0);
+    for (const { type, field } of switches) {
+      const { [field.key]: _, ...without } = SAMPLES[type] as Record<string, unknown>;
+      const [section] = plainPageSchema.parse({ title: 'A page', sections: [{ id: 'sample', ...without }] }).sections;
+      expect((section as Record<string, unknown>)[field.key], `${type}: ${field.label}`).toBe(field.default);
+    }
+  });
+
+  it('tells a story’s gallery from the Photography page’s', () => {
+    expect(definitionOf('gallery', true)).toBe(BLOCKS.gallery);
+    expect(definitionOf('gallery', false)).toBe(SECTIONS.gallery);
   });
 
   it('keeps sections with an island, a form or a one-off script on their own page', () => {
