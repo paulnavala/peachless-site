@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { publishedPhotos, publishedProjects, storyProjects, toolRoutes } from './content';
+import { disciplineRoutes, publishedPhotos, storyProjects, toolRoutes } from './content';
 import { waitForIsland } from './utils';
 
 /**
@@ -55,7 +55,7 @@ const openViewer = async (page: import('@playwright/test').Page, id: string) => 
 test.describe('wide screens (1440)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  for (const path of ['/projects/', '/projects/graphic-design/', '/projects/uiux/']) {
+  for (const path of ['/projects/', ...disciplineRoutes()]) {
     test(`${path}: a lone last card keeps the 4:3 cover`, async ({ page }) => {
       await page.goto(path);
       const lone = page.locator('.work-grid__lone .project-card__media');
@@ -137,7 +137,7 @@ test.describe('phones', () => {
   });
 
   test('filter chips and closing links never leave one behind on a row', async ({ page }) => {
-    for (const path of ['/projects/', ...toolRoutes(), '/photography/']) {
+    for (const path of ['/projects/', ...disciplineRoutes(), ...toolRoutes(), '/photography/']) {
       await page.goto(path);
       await expectFiltersEven(page, path);
       const links = await rows(page.locator('.cta-band__actions > *'));
@@ -203,7 +203,7 @@ test.describe('the narrowest phones (320)', () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
   test('filter chips never leave one behind on a row', async ({ page }) => {
-    for (const path of ['/projects/', ...toolRoutes()]) {
+    for (const path of ['/projects/', ...disciplineRoutes(), ...toolRoutes()]) {
       await page.goto(path);
       await expectFiltersEven(page, path);
     }

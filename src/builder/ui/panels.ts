@@ -4,13 +4,14 @@
  */
 import { computed, defineComponent, h, ref, type VNode } from 'vue';
 import { ELEMENT_TYPES, ID_RE, RESERVED_PAGE_IDS, SECTION_TYPES, type ElementType, type SectionType } from '../../lib/content-schema';
-import { ADDABLE_BLOCKS, allowedOn, BLOCKS, definitionOf, PAGE_IDS, SECTIONS } from '../../lib/section-catalogue';
+import { ADDABLE_BLOCKS, allowedOn, BLOCKS, PAGE_IDS, SECTIONS } from '../../lib/section-catalogue';
 import { scrollToSection } from '../canvas/controller';
 import {
   addBlock,
   addElement,
   addPage,
   addSection,
+  defOf,
   inMenu,
   isProject,
   MENU_LIMIT,
@@ -85,7 +86,7 @@ function AddPanel(): VNode[] {
   };
 
   return [
-    page.value.id === 'work' ? h('p', { class: 'notice' }, 'This page is shared by every Work view, so what you add here shows on all of them: UI/UX, Graphic design and each Made with page.') : null,
+    page.value.id === 'work' ? h('p', { class: 'notice' }, 'This page is shared by every Work view, so what you add here shows on all of them: the page of each kind of work, and each Made with page.') : null,
     inGrid
       ? h('section', { class: 'library' }, [
           h('h3', { class: 'group__title' }, 'Add to this section'),
@@ -118,7 +119,7 @@ function AddPanel(): VNode[] {
 const layerDetail = (section: (typeof sections.value)[number]): string | null => {
   const words = section.heading ?? section.title ?? section.quote ?? section.caption;
   // A heading that only repeats the section's name tells nobody anything.
-  return typeof words === 'string' && words && words !== definitionOf(section.type).name ? words : null;
+  return typeof words === 'string' && words && words !== defOf(section).name ? words : null;
 };
 
 function LayersPanel(): VNode[] {
@@ -139,14 +140,14 @@ function LayersPanel(): VNode[] {
                 scrollToSection(section.id);
               },
             },
-            [definitionOf(section.type).name, layerDetail(section) ? h('span', { class: 'layer__detail' }, layerDetail(section)!) : null]
+            [defOf(section).name, layerDetail(section) ? h('span', { class: 'layer__detail' }, layerDetail(section)!) : null]
           ),
           h('div', { class: 'layer__actions' }, [
-            h('button', { type: 'button', class: 'link', disabled: i === 0, 'aria-label': `Move ${definitionOf(section.type).name} up`, onClick: () => moveSection(section.id, i - 1) }, 'Up'),
-            h('button', { type: 'button', class: 'link', disabled: i === list.length - 1, 'aria-label': `Move ${definitionOf(section.type).name} down`, onClick: () => moveSection(section.id, i + 1) }, 'Down'),
+            h('button', { type: 'button', class: 'link', disabled: i === 0, 'aria-label': `Move ${defOf(section).name} up`, onClick: () => moveSection(section.id, i - 1) }, 'Up'),
+            h('button', { type: 'button', class: 'link', disabled: i === list.length - 1, 'aria-label': `Move ${defOf(section).name} down`, onClick: () => moveSection(section.id, i + 1) }, 'Down'),
             page.value.raw.story
               ? null
-              : h('button', { type: 'button', class: 'link', 'aria-label': `${section.hidden ? 'Show' : 'Hide'} ${definitionOf(section.type).name}`, onClick: () => toggleHidden(section.id) }, section.hidden ? 'Show' : 'Hide'),
+              : h('button', { type: 'button', class: 'link', 'aria-label': `${section.hidden ? 'Show' : 'Hide'} ${defOf(section).name}`, onClick: () => toggleHidden(section.id) }, section.hidden ? 'Show' : 'Hide'),
           ]),
         ])
       )

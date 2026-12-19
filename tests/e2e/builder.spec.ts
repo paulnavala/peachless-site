@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { publishedProjects, storyProjects } from './content';
+import { readYaml, storyProjects, type SectionData } from './content';
 import { expect, test } from './fixtures';
 
 /**
@@ -31,7 +31,10 @@ async function openPage(page: Page, name: string) {
 
 /** Runs in the frame's document. Locators can't reach into a sandboxed frame. */
 async function inFrame<T, A = undefined>(page: Page, fn: (doc: Document, arg: A) => T, arg?: A): Promise<T> {
-  const doc = await page.locator('.canvas__frame').evaluateHandle((frame) => (frame as HTMLIFrameElement).contentDocument!);
+  const open = () => page.locator('.canvas__frame').evaluateHandle((frame) => (frame as HTMLIFrameElement).contentDocument!);
+  let doc = await open();
+  // Every page gets a new frame, so the one just found can be gone by now, and its document with it.
+  while (await doc.evaluate((found) => !found)) doc = await open();
   return (await doc.evaluate(fn as never, arg as never)) as T;
 }
 
@@ -160,6 +163,24 @@ test.describe('sections', () => {
     await expect.poll(() => inFrame(page, (doc) => doc.querySelectorAll('[data-section-type="deck"] [data-field="intro"]').length)).toBe(0);
     await page.getByLabel('Introduction').fill('Back again');
     await expect.poll(() => inFrame(page, (doc) => doc.querySelector('[data-section-type="deck"] [data-field="intro"]')?.textContent)).toBe('Back again');
+  });
+
+  test('a switch shows what the page has, and one press changes it', async ({ page }) => {
+    await openBuilder(page);
+    const photo = page.getByLabel('Show a photograph behind the band');
+    for (const [name] of PAGES) {
+      const { sections } = readYaml<{ sections: SectionData[] }>('pages', name.toLowerCase(), 'index.yaml');
+      const index = sections.findIndex((s) => s.type === 'cta-band');
+      if (index === -1) continue;
+      await openPage(page, name);
+      await page.getByRole('tab', { name: 'Layers' }).click();
+      await page.locator('.layer__name').nth(index).click();
+      // Most files leave it out, and then there is no photograph.
+      const on = sections[index].photo === true;
+      await expect(photo, name).toBeChecked({ checked: on });
+      await photo.click();
+      await expect(photo, name).toBeChecked({ checked: !on });
+    }
   });
 
   test('the Layers panel moves a section, and the page follows', async ({ page }) => {
@@ -420,6 +441,56 @@ test.describe('case studies', () => {
     await page.locator('.layer__name').nth(index).click();
     await page.getByLabel('Text', { exact: true }).fill('Rewritten on the page.');
     await expect.poll(() => inFrame(page, (doc, i) => doc.querySelector(`[data-section="block-${i}"]`)?.textContent, index)).toContain('Rewritten on the page.');
+  });
+
+  // Only Text and Quote have a specimen to copy missing markup from; the canvas writes it for the rest.
+  for (const [type, key, label] of [
+    ['gallery', 'heading', 'Chapter heading'],
+    ['logo', 'heading', 'Chapter heading'],
+    ['logo', 'caption', 'Caption'],
+    ['image', 'caption', 'Caption'],
+  ] as const) {
+    test(`${type} block: its ${key} changes on the page, and comes back after it was emptied`, async ({ page }) => {
+      const has = (block: { type: string; [key: string]: unknown }) => block.type === type && !!block[key];
+      const project = projects.find((p) => p.data.blocks.some(has));
+      test.skip(!project, `no ${type} block with a ${key}`);
+      const index = project!.data.blocks.findIndex(has);
+      await openBuilder(page);
+      await openPage(page, project!.data.title);
+      await page.getByRole('tab', { name: 'Layers' }).click();
+      await page.locator('.layer__name').nth(index).click();
+
+      const words = () => inFrame(page, (doc, [i, k]) => doc.querySelector(`[data-section="block-${i}"] [data-field="${k}"]`)?.textContent ?? null, [index, key] as const);
+      const markup = () => inFrame(page, (doc, i) => doc.querySelector(`[data-section="block-${i}"]`)!.outerHTML.replace(/\s+/g, ' ').replace(/> </g, '><'), index);
+      const built = await markup();
+      const field = page.getByLabel(label, { exact: true });
+
+      await field.fill('New words');
+      await expect.poll(words).toBe('New words');
+      await field.fill('');
+      await expect.poll(words).toBe(null);
+      await field.fill(project!.data.blocks[index][key]);
+      // As the site builds it, in the same place and with the same pictures.
+      await expect.poll(markup).toBe(built);
+    });
+  }
+
+  test('only the blocks it can start can be duplicated: the rest begin in the admin', async ({ page }) => {
+    const project = projects.find((p) => ['text', 'gallery'].every((type) => p.data.blocks.some((b) => b.type === type)));
+    test.skip(!project, 'no case study with both a text and a gallery');
+    const layer = (type: string) => page.locator('.layer__name').nth(project!.data.blocks.findIndex((b) => b.type === type));
+    await openBuilder(page);
+    await openPage(page, project!.data.title);
+    await page.getByRole('tab', { name: 'Layers' }).click();
+
+    await layer('text').click();
+    await expect(page.getByRole('toolbar', { name: 'Text section' }).getByRole('button', { name: 'Duplicate' })).toBeVisible();
+    await layer('gallery').click();
+    const toolbar = page.getByRole('toolbar', { name: 'Gallery section' });
+    await expect(toolbar.getByRole('button', { name: 'Delete' })).toBeVisible();
+    await expect(toolbar.getByRole('button', { name: 'Duplicate' })).toHaveCount(0);
+    // Its pictures belong to the project: only the Photography page's follow the live site.
+    await expect(page.getByText('Updates after publishing')).toHaveCount(0);
   });
 
   test('moving a block moves it on the page, and keeps the serif on the first text', async ({ page }) => {

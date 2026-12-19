@@ -4,6 +4,7 @@ import Seo from '../components/Seo.astro';
 import Header from '../components/chrome/Header.astro';
 import Footer from '../components/chrome/Footer.astro';
 import type { JsonLdNode } from '../lib/structured-data';
+import { PAGE_COLOR } from '../lib/tokens';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/components/cursor-label.css';
@@ -42,7 +43,7 @@ const speculationRules = JSON.stringify({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#efe1d4" /><!-- style-guard-ignore: mirrors --linen -->
+    <meta name="theme-color" content={PAGE_COLOR} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/icon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />

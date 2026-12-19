@@ -34,6 +34,8 @@ export interface FieldDef {
   min?: number;
   /** Words the site puts before the value, such as the dash before a name. */
   prefix?: string;
+  /** What a toggle is when the file doesn't say: the schema's own default. */
+  default?: boolean;
 }
 
 export interface SectionDef {
@@ -83,7 +85,7 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
   hero: {
     name: 'Hero',
     group: 'Page openers',
-    note: 'Tagline, introduction, two buttons and a row of work.',
+    note: 'Tagline, introduction, two buttons and the peach with its three slices.',
     page: 'home',
     published: true,
     opener: true,
@@ -98,7 +100,7 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
       link('primary.link'),
       text('secondary.label', 'Second button'),
       link('secondary.link'),
-      { key: 'reel', label: 'Show a row of work under the hero', kind: 'toggle' },
+      { key: 'reel', label: 'Show a row of work under the hero', kind: 'toggle', default: true },
     ],
   },
   'page-header': {
@@ -130,7 +132,7 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
   deck: {
     name: 'Selected work',
     group: 'Showing work',
-    note: 'The projects marked “On home page”, as a stack of cards.',
+    note: 'The projects you feature, as tilted cards.',
     once: true,
     published: true,
     notOn: ['work'],
@@ -171,7 +173,7 @@ export const SECTIONS: Record<SectionType, SectionDef> = {
       styled('heading', 'Heading'),
       area('body', 'Text'),
       linkList,
-      { key: 'photo', label: 'Show a photograph behind the band', kind: 'toggle' },
+      { key: 'photo', label: 'Show a photograph behind the band', kind: 'toggle', default: false },
     ],
   },
   profile: {
@@ -304,8 +306,12 @@ export const BLOCKS: Record<BlockType, SectionDef> = {
   'before-after': story('Before and after', IN_ADMIN, [text('caption', 'Caption')]),
 };
 
-/** A section or a story block, whichever this type is. */
-export const definitionOf = (type: string): SectionDef => SECTIONS[type as SectionType] ?? BLOCKS[type as BlockType];
+/**
+ * A section, or a block when the page is a case study. Its type alone can't say
+ * which: `gallery` is both.
+ */
+export const definitionOf = (type: string, story: boolean | undefined): SectionDef =>
+  story ? BLOCKS[type as BlockType] : SECTIONS[type as SectionType];
 
 /** Sections that can go on any page, so they're in PageBody and on every route. */
 export const coreSections = (Object.keys(SECTIONS) as SectionType[]).filter((type) => !SECTIONS[type].page);

@@ -53,6 +53,21 @@ beforeEach(() => {
 const ids = () => sections.value.map((s) => s.id);
 const grid = () => sections.value.find((s) => s.id === 'grid')!;
 
+describe('a case study', () => {
+  it('copies a text, but not a gallery, which starts in the admin', () => {
+    const blocks = [
+      { id: 'block-0', type: 'text', heading: 'The brief', body: 'Words.' },
+      { id: 'block-1', type: 'gallery', heading: 'The screens', images: [] },
+    ] as RawPage['sections'];
+    loadPages([{ id: 'project/test', path: 'src/content/projects/test/index.yaml', raw: { title: 'Test', story: true, sections: blocks } }]);
+    state.pageId = 'project/test';
+    duplicateSection('block-1');
+    expect(ids()).toEqual(['block-0', 'block-1']);
+    duplicateSection('block-0');
+    expect(sections.value.map((s) => s.type)).toEqual(['text', 'text', 'gallery']);
+  });
+});
+
 describe('paths', () => {
   it('reads and writes through dots', () => {
     const target: Record<string, unknown> = {};

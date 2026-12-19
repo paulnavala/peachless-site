@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { TOOLS } from '../../src/lib/content-schema';
+import { DISCIPLINES, TOOLS } from '../../src/lib/content-schema';
 import { hasOwnPage, nextProject, published, toolCounts } from '../../src/lib/project-order';
 import { figmaEmbed } from '../../src/lib/figma';
 
@@ -90,6 +90,9 @@ export const publishedPhotos = () => published(entries<PhotoData>('photos'));
 export const toolsInUse = () => toolCounts(publishedProjects(), TOOLS);
 export const toolRoutes = () => toolsInUse().map(({ tool }) => `/projects/tools/${tool}/`);
 
+/** Every kind of work has a page, at its own name. */
+export const disciplineRoutes = () => DISCIPLINES.map((d) => `/projects/${d}/`);
+
 const BUILT_IN_PAGES = ['home', 'about', 'contact', 'photography', 'work'];
 
 /** Pages an editor added in the builder. */
@@ -102,8 +105,7 @@ export const customRoutes = () =>
 export const allRoutes = () => [
   '/',
   '/projects/',
-  '/projects/graphic-design/',
-  '/projects/uiux/',
+  ...disciplineRoutes(),
   ...toolRoutes(),
   ...storyProjects().map((p) => `/projects/${p.id}/`),
   '/photography/',

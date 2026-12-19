@@ -1,8 +1,8 @@
 import { test, expect } from './fixtures';
-import { DISCIPLINES, sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
+import { DISCIPLINE_COPY_KEYS, DISCIPLINES, sortTools, TOOLS, TOOL_LABELS, type Tool } from '../../src/lib/content-schema';
 import { hasOwnPage, hasPrototype, workView } from '../../src/lib/project-order';
 import type { Page } from '@playwright/test';
-import { disciplines, hiddenProjects, plain, publishedPhotos, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
+import { disciplineRoutes, disciplines, hiddenProjects, plain, publishedPhotos, publishedProjects, sectionOf, toolRoutes, toolsInUse } from './content';
 
 const header = sectionOf('work', 'work-header')!;
 const logos = sectionOf('work', 'work-logos');
@@ -67,16 +67,15 @@ test.describe('Work index', () => {
     }
   });
 
-  for (const [path, discipline, title] of [
-    ['/projects/graphic-design/', 'graphic-design', copy.graphicDesign.title],
-    ['/projects/uiux/', 'uiux', copy.uiux.title],
-  ] as const) {
+  for (const discipline of DISCIPLINES) {
+    const path = `/projects/${discipline}/`;
     test(`${path} shows only ${discipline} projects`, async ({ page }) => {
       await page.goto(path);
-      await expect(page.locator('h1')).toHaveText(title);
+      await expect(page.locator('h1')).toHaveText(copy[DISCIPLINE_COPY_KEYS[discipline]].title);
       const expected = byDiscipline(discipline);
       await expect(page.getByTestId('work-card')).toHaveCount(expected.length);
-      await expect(page.locator('.filter-chips a[aria-current="page"]')).toHaveAttribute('href', path);
+      // A kind gets its filter with its first published project.
+      if (expected.length) await expect(page.locator('.filter-chips a[aria-current="page"]')).toHaveAttribute('href', path);
       for (const p of expected) await expect(cardOf(page, p)).toBeVisible();
     });
   }
@@ -174,7 +173,7 @@ test.describe('Work index', () => {
   });
 
   test('hidden projects appear on no listing', async ({ page }) => {
-    for (const path of ['/', '/projects/', '/projects/graphic-design/', '/projects/uiux/', ...toolRoutes()]) {
+    for (const path of ['/', '/projects/', ...disciplineRoutes(), ...toolRoutes()]) {
       await page.goto(path);
       for (const p of hiddenProjects()) {
         await expect(page.locator(`a[href^="/projects/${p.id}"]`), `${path} links ${p.id}`).toHaveCount(0);
@@ -183,7 +182,7 @@ test.describe('Work index', () => {
   });
 
   test('every Work view ends with a next step', async ({ page }) => {
-    for (const path of ['/projects/', '/projects/graphic-design/', '/projects/uiux/', ...toolRoutes()]) {
+    for (const path of ['/projects/', ...disciplineRoutes(), ...toolRoutes()]) {
       await page.goto(path);
       await expect(page.locator('main [data-next-step]')).toHaveCount(1);
     }

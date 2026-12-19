@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ID_RE, RESERVED_PAGE_IDS, SECTION_TYPES } from '../../src/lib/content-schema';
 import { PAGE_IDS } from '../../src/lib/section-catalogue';
 import { SAMPLES } from '../../src/lib/section-samples';
-import { pageIdProblem, validatePage } from '../../src/builder/validate';
+import { pageIdProblem, validatePage, validateProject } from '../../src/builder/validate';
 
 /**
  * Nothing stands between an editor and production but these checks, so they have
@@ -224,6 +224,13 @@ describe('page rules', () => {
   it('know a section that only works elsewhere', () => {
     const hero = { id: 'hero', ...SAMPLES.hero };
     expect(messages(validatePage('a-page', { title: 'A', sections: [hero, closing] }, noImages))).toContain('Hero only works on the home page.');
+  });
+});
+
+describe('a case study', () => {
+  it('names a gallery’s heading as its form does', () => {
+    const gallery = { id: 'block-0', type: 'gallery', heading: 'x'.repeat(81), images: [] };
+    expect(messages(validateProject('a-project', { title: 'A project', blocks: [gallery] }, noImages))).toContain('“Chapter heading” is too long. Keep it to 80 characters.');
   });
 });
 

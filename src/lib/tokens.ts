@@ -16,6 +16,9 @@ const hex = (name: string): string => {
   return value.toLowerCase();
 };
 
+/** The page's own background, which phones can carry into the browser bar. */
+export const PAGE_COLOR = hex('--color-bg');
+
 /** What a project tint must carry: every colour that sits on it, with its minimum ratio. */
 export const TINT_PALETTE: TintPalette = {
   surface: hex('--paper'),

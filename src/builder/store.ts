@@ -8,7 +8,7 @@
 import { computed, reactive } from 'vue';
 import { GRID_COLUMNS, type ElementType, type SectionType } from '../lib/content-schema';
 import { checkPage, type PageProblem } from '../lib/page-rules';
-import { definitionOf, PAGE_IDS, type BlockType } from '../lib/section-catalogue';
+import { ADDABLE_BLOCKS, definitionOf, PAGE_IDS, type BlockType, type SectionDef } from '../lib/section-catalogue';
 import { BLOCK_SAMPLES, SAMPLES } from '../lib/section-samples';
 import { clampCell, firstFit, makeRoom, type Cell, type Placed } from './grid/layout';
 
@@ -95,6 +95,10 @@ const historyOf = (id: string): History => {
 
 export const page = computed(() => state.pages[state.pageId]);
 export const sections = computed(() => page.value?.raw.sections ?? []);
+
+/** What the builder knows about a section, or a story block, of the open page. */
+export const defOf = (section: RawSection): SectionDef => definitionOf(section.type, page.value?.raw.story);
+
 export const problems = computed<PageProblem[]>(() => {
   void state.revision;
   if (!page.value) return [];
@@ -261,10 +265,14 @@ export function moveSection(id: string, to: number): void {
   });
 }
 
+/** Not a section its page holds once, nor a story block that starts in the admin. */
+export const canDuplicate = (section: RawSection): boolean =>
+  !defOf(section).once && (!page.value?.raw.story || ADDABLE_BLOCKS.includes(section.type as BlockType));
+
 export function duplicateSection(id: string): void {
   const index = sections.value.findIndex((s) => s.id === id);
   const source = sections.value[index];
-  if (!source || definitionOf(source.type).once) return;
+  if (!source || !canDuplicate(source)) return;
   const newId = freshId(source.type, sections.value.map((s) => s.id));
   change((raw) => raw.sections.splice(index + 1, 0, { ...copy(source), id: newId }));
   select({ section: newId });
