@@ -425,6 +425,12 @@ test.describe('case studies', () => {
     });
   }
 
+  test('the reading progress line stays off the canvas', async ({ page }) => {
+    await openBuilder(page);
+    await openPage(page, withText.data.title);
+    await expect.poll(() => inFrame(page, (doc) => doc.querySelector('.project__progress')?.getClientRects().length)).toBe(0);
+  });
+
   test('lists every block in the Layers panel, with no Hide', async ({ page }) => {
     await openBuilder(page);
     await openPage(page, withText.data.title);
