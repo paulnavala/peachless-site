@@ -204,7 +204,7 @@ Patricia's editing guide is `docs/EDITING.md` (written for a non-developer; keep
   - Modal UI uses native `<dialog>` plus `trapFocus` and `lockScroll`.
   - axe (WCAG 2.2 AA) runs at 1280 and 390px on every route in `allRoutes()` (`tests/e2e/content.ts`), plus the open overlays.
 - **Links:** internal hrefs use the trailing-slash form (`/projects/`). Cloudflare answers the bare form with a redirect.
-- **Visual reference:** `docs/reference/screens/v2/` was last captured for v2.3, so it shows the look before the D redesign: recapture it before comparing anything against it. Recapture and compare after visual changes; the captures use reduced motion, so they show final states. Review motion itself on the Cloudflare preview. `v1-parity/` is the retired v1 contract, kept for history.
+- **Visual reference:** `docs/reference/screens/v2/` was last captured in December 2026, after the D redesign. Recapture and compare after visual changes; the captures use reduced motion, so they show final states, and tablet and phone are captured as touch screens. Photography is a JPEG: with every photograph on it, a PNG would be about 15 MB a width. Review motion itself on the Cloudflare preview. `v1-parity/` is the retired v1 contract, kept for history.
 
 ## Content & CMS
 
@@ -251,7 +251,7 @@ Patricia's editing guide is `docs/EDITING.md` (written for a non-developer; keep
 - **Islands:** specs that drive an island should first `await waitForIsland(page, selector)` (`tests/e2e/utils.ts`), because `client:visible` islands ignore input until hydrated.
 - **Figma:** prototype specs stub both `www.figma.com` and `embed.figma.com`. Never wait on `networkidle` with a live Figma embed, because its telemetry never goes idle.
 - **Fit:** `fit.spec` checks the places where layouts once broke (a lone card's ratio, the footer, overlays on short or narrow windows, clipped summaries, rows that strand one item, glued dashes), each at the width that broke it, with cases read from content. Run it after any layout change.
-- **Reference captures** decode every image before the full-page shot: otherwise a lazy `decoding="async"` image can come out as a blank tile.
+- **Reference captures** decode every image before the full-page shot: otherwise a lazy `decoding="async"` image can come out as a blank tile. A full-page shot also switches Playwright's touch emulation off, so the script makes tablets and phones touch screens with a browser setting (`--blink-settings`).
 - **Cursor label:** drive it with `page.mouse` at the media's centre. A locator `hover()` aims at the card's stretched link, and on touch emulation the label is never built (`motion.spec`).
 - **Windows:** Git Bash rewrites `/path` arguments, so prefix commands with `MSYS_NO_PATHCONV=1` when passing site paths. Kill a stray `astro preview` with `taskkill //PID <pid> //T //F`.
 

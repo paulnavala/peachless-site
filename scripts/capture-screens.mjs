@@ -3,8 +3,8 @@
 //   node scripts/capture-screens.mjs <base-url> <out-dir>
 //   node scripts/capture-screens.mjs http://localhost:4321 docs/reference/screens/v2
 //
-// docs/reference/screens/v2/ is the signed-off look of the v2 redesign; recapture
-// and compare after visual changes. v1-parity/ holds the retired v1 contract.
+// docs/reference/screens/v2/ is the site's signed-off look; recapture and compare
+// after visual changes. v1-parity/ holds the retired v1 contract.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
@@ -23,19 +23,23 @@ const pages = [
   ['work-tool-figma', '/projects/tools/figma/'],
   ['project-peachless', '/projects/peachless/'], // logo, palette and brand-book blocks
   ['project-ton', '/projects/ton/'], // prototype block
-  ['photography', '/photography/'],
+  ['photography', '/photography/', 'jpg'], // every photograph: about 15 MB a width as a PNG
   ['about', '/about/'],
   ['contact', '/contact/'],
   ['404', '/this-page-does-not-exist/'],
 ];
 const widths = [1440, 768, 390];
+// Tablets and phones have no mouse, and without one Home's rows show their samples
+// of work. This is set on the browser, because a full-page capture switches
+// Playwright's own touch emulation (hasTouch, isMobile) off.
+const touch = '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1';
 
-const browser = await chromium.launch();
 for (const width of widths) {
+  const browser = await chromium.launch({ args: width < 1024 ? [touch] : [] });
   // Reduced motion: base styles are the final state, so every reveal is
   // already in place and the tagline is fully typed.
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-  for (const [name, path] of pages) {
+  for (const [name, path, type = 'png'] of pages) {
     await page.goto(base + path, { waitUntil: 'load' });
     // Headless Chromium hides scrollbars but would still reserve the stable
     // gutter, leaving a blank strip down the right edge of every capture.
@@ -71,9 +75,8 @@ for (const width of widths) {
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
     await page.waitForTimeout(400); // header condense + island hydration settle
     mkdirSync(`${outDir}/${width}`, { recursive: true });
-    await page.screenshot({ path: `${outDir}/${width}/${name}.png`, fullPage: true });
+    await page.screenshot({ path: `${outDir}/${width}/${name}.${type}`, fullPage: true, ...(type === 'jpg' && { quality: 80 }) });
   }
-  await page.close();
+  await browser.close();
 }
-await browser.close();
 console.log('captured', pages.length * widths.length, 'screenshots into', outDir);
