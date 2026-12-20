@@ -21,12 +21,14 @@ export const FRAME_SANDBOX = 'allow-same-origin';
  * Stills the page, so an editor sees final states. :is() takes its strongest
  * argument's specificity, which outranks every rule on the site without
  * !important. The scrollbar goes because the parent scrolls, and because
- * reset.css reserves a gutter that would narrow a 390 view on Windows. The header
+ * reset.css reserves a gutter that would narrow a 390 view on Windows. Scroll
+ * anchoring goes because the browser would move the page behind the parent's back,
+ * and the next scroll would start from the wrong place. The header
  * scrolls away with the page: its background comes from a script that can't run
  * here, so stuck in place it would sit see-through over the content.
  */
 const STILL = `
-  html { scrollbar-width: none; scrollbar-gutter: auto; }
+  html { scrollbar-width: none; scrollbar-gutter: auto; overflow-anchor: none; }
   html::-webkit-scrollbar { display: none; }
   :is(#canvas-still, *), :is(#canvas-still, *)::before, :is(#canvas-still, *)::after {
     animation: none; transition: none; scroll-behavior: auto;
