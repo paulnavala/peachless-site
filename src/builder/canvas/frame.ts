@@ -25,7 +25,9 @@ export const FRAME_SANDBOX = 'allow-same-origin';
  * anchoring goes because the browser would move the page behind the parent's back,
  * and the next scroll would start from the wrong place. The header
  * scrolls away with the page: its background comes from a script that can't run
- * here, so stuck in place it would sit see-through over the content.
+ * here, so stuck in place it would sit see-through over the content. The reading
+ * progress line goes because it belongs under that header. Alone, and always full
+ * without its animation, it would lie across the text.
  */
 const STILL = `
   html { scrollbar-width: none; scrollbar-gutter: auto; overflow-anchor: none; }
@@ -33,7 +35,8 @@ const STILL = `
   :is(#canvas-still, *), :is(#canvas-still, *)::before, :is(#canvas-still, *)::after {
     animation: none; transition: none; scroll-behavior: auto;
   }
-  :is(#canvas-still, .site-header) { position: relative; }`;
+  :is(#canvas-still, .site-header) { position: relative; }
+  :is(#canvas-still, .project__progress) { display: none; }`;
 
 /** A new frame. Its sandbox goes on here, once, before it has loaded anything. */
 export function createFrame(title: string): HTMLIFrameElement {
