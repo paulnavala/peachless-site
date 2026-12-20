@@ -179,6 +179,16 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
       justify-self: end;
     }
 
+    /* Wherever its sample shows, the count sits on a dark backing of its own, so
+       it stays readable over any picture. The backing reaches into the gaps on
+       either side, so the columns keep their widths and nothing else moves. */
+    .discipline__peek ~ .discipline__count {
+      margin-inline: -0.9em;
+      padding: 0.35em 0.9em;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-backdrop);
+    }
+
     .discipline__arrow {
       width: 3.25rem;
       height: 3.25rem;
@@ -211,14 +221,14 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
         linear-gradient(90deg, rgb(var(--espresso-rgb) / 0.6), rgb(var(--espresso-rgb) / 0.25) 55%, color-mix(in srgb, var(--clay) 22%, transparent));
     }
 
-    /* Logos and posters sit on the peach gradient, clear of the arrow. */
+    /* Logos and posters sit on the peach gradient, clear of the count and arrow. */
     .discipline__peek--logos,
     .discipline__peek--poster {
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: var(--space-m);
-      padding-inline-end: 12rem;
+      padding-inline-end: 13rem;
       background: radial-gradient(60% 90% at 80% 50%, var(--clay-light), var(--clay) 70%, var(--terracotta));
     }
 
@@ -240,7 +250,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
       height: 100%;
     }
 
-    /* Dark at the words and again under the count and arrow, so both stay readable. */
+    /* Dark at the words and again at the edge, under the arrow. */
     .discipline__peek--logos::after,
     .discipline__peek--poster::after {
       content: '';
@@ -262,6 +272,10 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
       opacity: 1;
       translate: 0 0;
     }
+
+    .discipline:not(:hover, :focus-within) .discipline__count {
+      background-color: transparent;
+    }
   }
 
   @media (hover: none) and (min-width: 48em) {
@@ -273,6 +287,7 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   @media (prefers-reduced-motion: no-preference) {
     .discipline::before,
     .discipline__text,
+    .discipline__count,
     .discipline__arrow {
       transition:
         opacity var(--duration-slow) var(--ease-out),
