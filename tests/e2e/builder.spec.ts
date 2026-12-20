@@ -526,6 +526,75 @@ test.describe('case studies', () => {
     await expect.poll(story).toEqual(built);
   });
 
+  test.describe('scrolling', () => {
+    // Long enough that its second block can reach the top of the canvas.
+    const long = projects.find((p) => p.data.blocks.length >= 4)!;
+    test.skip(!long, 'no case study with four blocks');
+
+    /** Waits for a block's top to come to rest this far below the top of the canvas, as the editor sees it. */
+    const expectTop = (page: Page, index: number, top: number) =>
+      expect
+        .poll(() =>
+          page.locator('.canvas__frame').evaluate((f, i) => {
+            const frame = f as HTMLIFrameElement;
+            const scale = frame.getBoundingClientRect().width / frame.offsetWidth;
+            return (frame.contentDocument?.querySelectorAll('.story > [data-section]')[i]?.getBoundingClientRect().top ?? NaN) * scale;
+          }, index)
+        )
+        .toBeCloseTo(top, -1);
+    /** Works at another size, once the page has really taken it. */
+    const workAt = async (page: Page, size: string, width: number) => {
+      await page.getByRole('button', { name: size, exact: true }).click();
+      await expect.poll(() => inFrame(page, (doc) => doc.defaultView!.innerWidth)).toBe(width);
+    };
+    const SIZES = [['Phone', 390], ['Tablet', 768], ['Desktop', 1440]] as const;
+    const canvasWidth = (page: Page) => page.locator('.canvas__frame').evaluate((frame) => frame.getBoundingClientRect().width);
+
+    test('a click in Layers lands on its block, also right after one is deleted', async ({ page }) => {
+      await openBuilder(page);
+      await openPage(page, long.data.title);
+      await page.getByRole('tab', { name: 'Layers' }).click();
+      const layers = page.locator('.layer__name');
+      await layers.first().click();
+      await expectTop(page, 0, 24);
+      await page.getByRole('toolbar').getByRole('button', { name: 'Delete' }).click();
+      await expect(layers).toHaveCount(long.data.blocks.length - 1);
+      await layers.first().click();
+      await expectTop(page, 0, 24);
+    });
+
+    for (const chosen of [true, false]) {
+      test(`the block ${chosen ? 'being edited' : 'at the top'} stays there at every size`, async ({ page }) => {
+        await openBuilder(page);
+        await openPage(page, long.data.title);
+        await page.getByRole('tab', { name: 'Layers' }).click();
+        await page.locator('.layer__name').nth(1).click();
+        await expectTop(page, 1, 24);
+        if (!chosen) await page.keyboard.press('Escape');
+        await expect(page.locator('.selected')).toHaveCount(chosen ? 1 : 0);
+        for (const [size, width] of SIZES) {
+          await workAt(page, size, width);
+          await expectTop(page, 1, 24);
+        }
+        const wide = await canvasWidth(page);
+        await page.setViewportSize({ width: 1250, height: 800 });
+        await expect.poll(() => canvasWidth(page)).toBeLessThan(wide);
+        await expectTop(page, 1, 24);
+        // And scrolling goes on from there, with no jump.
+        await page.locator('.canvas').evaluate((canvas) => (canvas.scrollTop += 60));
+        await expectTop(page, 1, -36);
+      });
+    }
+
+    test('the top of the page stays the top at every size', async ({ page }) => {
+      await openBuilder(page);
+      for (const [size, width] of SIZES) {
+        await workAt(page, size, width);
+        expect(await inFrame(page, (doc) => doc.defaultView!.scrollY)).toBe(0);
+      }
+    });
+  });
+
   test('adds a text block from nothing', async ({ page }) => {
     await openBuilder(page);
     await openPage(page, withText.data.title);

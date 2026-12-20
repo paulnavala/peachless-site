@@ -6,7 +6,7 @@
  * Selection is shown as crop marks, as on a printer's proof.
  */
 import { computed, defineComponent, h, ref, type VNode } from 'vue';
-import { fieldElement, frameDocument, hitTest, scrollBy, sectionAt, view, type Box } from '../canvas/controller';
+import { fieldElement, frameDocument, hitTest, onStage, scrollBy, sectionAt, view, type Box } from '../canvas/controller';
 import { clampCell, nearestEnd, nearestTrack, resizeTo, type Cell, type Edge, type Track } from '../grid/layout';
 import {
   canDuplicate,
@@ -47,9 +47,6 @@ interface Gesture {
   move(event: PointerEvent): void;
   end(): void;
 }
-
-/** Where a section's outline stops being useful: the part on screen. */
-const onStage = (box: Box) => box.top + box.height > 0 && box.top < view.stageHeight;
 
 const frameScrollY = (): number => frameDocument()?.defaultView?.scrollY ?? 0;
 

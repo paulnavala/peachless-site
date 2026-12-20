@@ -5,7 +5,7 @@
  * spacer scrolls, a sticky stage holds the frame still, and we scroll the frame to
  * match. Everything measured here is in stage pixels, ready for the overlay.
  */
-import { reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 import { DEVICES, page, pageUrl, state, type RawSection, type Selection } from '../store';
 import { tracksFrom, type Track } from '../grid/layout';
 import { builtBlocks, createFrame, openPage, pageExists } from './frame';
@@ -91,8 +91,23 @@ function placeFrame(target: HTMLIFrameElement): void {
   target.style.left = `${view.stageLeft}px`;
 }
 
-function layout(): void {
+/** Is any of it on screen? */
+export const onStage = (box: Box): boolean => box.top + box.height > 0 && box.top < view.stageHeight;
+
+/** The block an editor is on: the chosen one if it's on screen, or else the first that is. */
+function currentBlock(): Box | undefined {
+  const shown = view.sections.filter(onStage);
+  return shown.find((box) => box.id === state.selection?.section) ?? shown[0];
+}
+
+/**
+ * Fits the page to the canvas, at the size of the chosen device. Every block can get
+ * another height and place, so the one an editor is on goes back to where it was.
+ */
+async function layout(): Promise<void> {
   if (!scroller) return;
+  // From the very top there's nothing to go back to.
+  const was = scroller.scrollTop > 0 ? currentBlock() : undefined;
   const width = DEVICES[state.device];
   const gutter = 32;
   const available = Math.max(320, scroller.clientWidth - gutter * 2);
@@ -109,6 +124,15 @@ function layout(): void {
   if (frame) placeFrame(frame);
   if (incoming) placeFrame(incoming);
   measure();
+
+  // The spacer gets its new height in the next render. Until then the scroller can't go past the old one.
+  await nextTick();
+  const now = view.sections.find((box) => box.id === was?.id);
+  let top = (frame?.contentWindow?.scrollY ?? 0) * view.scale;
+  // A block that began above the top edge keeps the same share of itself above it.
+  if (was && now) top += now.top - (was.top > 0 ? was.top : (was.top / was.height) * now.height);
+  scroller.scrollTop = top;
+  frameScroll();
 }
 
 function boxOf(el: Element, id: string, type: string): Box {
