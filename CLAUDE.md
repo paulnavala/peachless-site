@@ -57,7 +57,7 @@ Patricia's editing guide is `docs/EDITING.md` (written for a non-developer; keep
 - `npm run budgets` — per-page gzipped JS / island / CSS / font-preload budgets on `dist/` (`scripts/check-budgets.mjs`). CI runs it between build and e2e. Raise a budget only with a reason, written next to the number.
   - Contact (14.9 of 15 KB CSS) and project pages (15.8 of 16 KB) are closest to the limit. `BlockRenderer` imports every block, so a project page's CSS is the union of all story blocks plus the shared Base CSS. Keep global CSS lean.
   - JS on load includes inline scripts (Astro inlines small ones, and its ~2 KB island bootstrap on island pages). Keep comments out of `is:inline` scripts: they ship as written.
-- `npm run e2e` / `npx playwright test` — e2e suite (`tests/e2e/`, ~390 tests, `retries: 1`). Add `--browser=webkit` or `--browser=firefox` for the `builder*` specs after any canvas change: the frame behaves differently in each engine. **Run `npm run build` first:** the Playwright webServer serves whatever is in `dist/`, so a stale build silently tests old code.
+- `npm run e2e` / `npx playwright test` — e2e suite (`tests/e2e/`, ~400 tests, `retries: 1`). Add `--browser=webkit` or `--browser=firefox` for the `builder*` specs after any canvas change: the frame behaves differently in each engine. **Run `npm run build` first:** the Playwright webServer serves whatever is in `dist/`, so a stale build silently tests old code.
 - `node scripts/capture-screens.mjs <base-url> docs/reference/screens/v2` — full-page reference screenshots (11 pages × 1440/768/390).
 - `node scripts/diff-dist.mjs <baseline-dist> [--rename old=new]` and `node scripts/diff-layout.mjs capture|compare <base-url> <dir>` — prove a refactor changed nothing: normalised HTML of two builds, then every element's box and computed styles at 3 widths. Use both. HTML can't see cascade order, and layout can't see a lost attribute.
 
@@ -203,6 +203,7 @@ Patricia's editing guide is `docs/EDITING.md` (written for a non-developer; keep
   - Every `<main>` ends with a `[data-next-step]` element (a next project, CTA band, links or the fortune peach). The footer CTA ("Let's create together.") is the safety net. It is off on Contact, and on pages whose closing links already go there (Home, Photography).
   - Modal UI uses native `<dialog>` plus `trapFocus` and `lockScroll`.
   - axe (WCAG 2.2 AA) runs at 1280 and 390px on every route in `allRoutes()` (`tests/e2e/content.ts`), plus the open overlays.
+  - axe can't judge words on a picture. Give such words a backing of their own, and test the pixels: `home.spec` captures each count on "What I make" with and without its words, over every sample, with a mouse and on a tablet.
 - **Links:** internal hrefs use the trailing-slash form (`/projects/`). Cloudflare answers the bare form with a redirect.
 - **Visual reference:** `docs/reference/screens/v2/` was last captured in December 2026, after the D redesign. Recapture and compare after visual changes; the captures use reduced motion, so they show final states, and tablet and phone are captured as touch screens. Photography is a JPEG: with every photograph on it, a PNG would be about 15 MB a width. Review motion itself on the Cloudflare preview. `v1-parity/` is the retired v1 contract, kept for history.
 
